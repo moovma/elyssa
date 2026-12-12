@@ -66,6 +66,31 @@ export default function Motion() {
     document.addEventListener('pointerover', onEnter);
     cleanups.push(() => document.removeEventListener('pointerover', onEnter));
 
+    // Glass rim flash: clicking a white or transparent button lights its edge with
+    // red, yellow and blue light for a moment (acid buttons are left alone).
+    const GLASS = '.button, .work-filter, .lightbox-btn, .copy-button, .mv-social-row a, .mv-social-ico, .po-pill, .shop-link';
+    const isClear = (el: HTMLElement) => {
+      const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+      if (!m) return true;
+      const [r, g, b, a = 1] = m.map(Number);
+      return a < 0.2 || (r > 235 && g > 235 && b > 235);
+    };
+    const onPress = (e: PointerEvent) => {
+      const el = (e.target as Element).closest<HTMLElement>(GLASS);
+      if (!el || !isClear(el)) return;
+      const r = el.getBoundingClientRect();
+      const radius = getComputedStyle(el).borderRadius;
+      for (const glow of [false, true]) {
+        const f = document.createElement('span');
+        f.className = glow ? 'glass-flash is-glow' : 'glass-flash';
+        f.style.cssText = `left:${r.left - 3}px;top:${r.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border-radius:${radius === '0px' ? '0' : `calc(${radius} + 3px)`}`;
+        document.body.appendChild(f);
+        f.addEventListener('animationend', () => f.remove());
+      }
+    };
+    document.addEventListener('pointerdown', onPress);
+    cleanups.push(() => document.removeEventListener('pointerdown', onPress));
+
     if (finePointer) {
       const onMove = (e: PointerEvent) => {
         const el = (e.target as Element).closest<HTMLElement>('.button');
