@@ -73,6 +73,8 @@ export default function Motion() {
         const r = el.getBoundingClientRect();
         const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
         const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        el.style.setProperty('--my', `${e.clientY - r.top}px`);
         gsap.to(el, { x: dx * 10, y: dy * 8, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
       };
       const onLeave = (e: PointerEvent) => {
@@ -101,7 +103,7 @@ export default function Motion() {
         ring.classList.add('is-on');
         const t = e.target as Element;
         ring.classList.toggle('is-link', !!t.closest?.(CLICKABLE));
-        ring.classList.toggle('is-view', !!t.closest?.('.work-card, .shop-stage, .mv-about-photo'));
+        ring.classList.toggle('is-view', !!t.closest?.('.work-card, .shop-stage'));
       };
       const offRing = () => ring.classList.remove('is-on');
       document.addEventListener('pointermove', onRing);
@@ -196,10 +198,10 @@ export default function Motion() {
 
         // The slogan lines slide against each other while you scroll.
         gsap.utils.toArray<HTMLElement>('.mv-slogan span').forEach((line, i) => {
-          gsap.fromTo(line, { xPercent: i % 2 ? 18 : -18 }, {
-            xPercent: i % 2 ? -6 : 6,
+          gsap.fromTo(line, { xPercent: i % 2 ? -22 : -10, opacity: 0.2 }, {
+            xPercent: 0, opacity: 1,
             ease: 'none',
-            scrollTrigger: { trigger: line.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
+            scrollTrigger: { trigger: line.parentElement, start: 'top bottom', end: 'center 55%', scrub: true },
           });
         });
 
@@ -215,20 +217,6 @@ export default function Motion() {
           const onHero = (e: PointerEvent) => { gx((e.clientX / innerWidth - 0.5) * 50); gy((e.clientY / innerHeight - 0.5) * 40); };
           window.addEventListener('pointermove', onHero);
           offHero = () => window.removeEventListener('pointermove', onHero);
-        }
-
-        // The marquee leans with the scroll speed.
-        const track = document.querySelector<HTMLElement>('.mv-marquee-track');
-        if (track) {
-          const skew = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3' });
-          ScrollTrigger.create({
-            trigger: track,
-            start: 'top bottom',
-            end: 'bottom top',
-            onUpdate: (s) => skew(gsap.utils.clamp(-12, 12, s.getVelocity() / -150)),
-            onLeave: () => skew(0),
-            onLeaveBack: () => skew(0),
-          });
         }
       });
       ScrollTrigger.refresh();
