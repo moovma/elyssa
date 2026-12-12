@@ -1227,22 +1227,12 @@ img, svg, video, canvas { max-width: 100%; }
 /* Scroll progress line */
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: var(--acid); transform: scaleX(0); transform-origin: 0 50%; z-index: 1000; pointer-events: none; }
 
-/* Buttons: a fill grows from where the pointer came in; press squeezes the pill */
-.button { position: relative; overflow: hidden; isolation: isolate; --fill: #fff; }
-.button-acid, .button-orange { --fill: #000; }
-.is-inverted .button-dark { --fill: var(--acid); }
-.button > * { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
-.motion-on .button::before {
-  content: ''; position: absolute; z-index: -1; left: var(--fx, 50%); top: var(--fy, 50%);
-  width: 260%; aspect-ratio: 1; border-radius: 50%; background: var(--fill);
-  transform: translate(-50%, -50%) scale(0); transition: transform .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none;
-}
-.motion-on .button { transition: color .3s, border-color .3s, background-color 0s, scale .15s; }
-.motion-on .button:hover { transition: color .3s, border-color .3s, background-color 0s .45s, scale .15s; }
-.motion-on .button:hover::before { transform: translate(-50%, -50%) scale(1); }
-.motion-on .button-acid:hover, .motion-on .button-orange:hover { background: #000; border-color: #000; color: var(--acid); }
-.motion-on .button:hover > span:last-child { transform: translateX(3px); }
-.motion-on .button:active { scale: .95; }
+/* Buttons behave like the navbar Shop link: a smooth colour change to an acid pill on hover */
+.button { transition: background-color .2s, color .2s, border-color .2s, scale .15s; }
+.button-dark:hover, .mv-dark .button-dark:hover, .docs-teaser .button-dark:hover, .is-inverted .button-dark:hover { background: var(--acid); border-color: var(--acid); color: #000; }
+.button-acid:hover, .button-orange:hover { background: var(--acid); border-color: var(--acid); color: #000; }
+.mv-dark .button-acid:hover, .docs-dark .button-acid:hover, .is-inverted .button-acid:hover { background: var(--acid); border-color: var(--acid); color: #000; }
+.motion-on .button:active { scale: .96; }
 
 /* Text links: the underline wipes away and draws back in */
 .motion-on .text-link { position: relative; }
@@ -1311,84 +1301,19 @@ img, svg, video, canvas { max-width: 100%; }
 .motion-on .mv-start-card:hover { background-image: none; }
 
 
-/* ───────── Liquid-glass buttons (iPhone style): tinted see-through pill, blurred backdrop,
-   a bright light rim (top-left and bottom-right), soft inner glow, springy grow on hover,
-   and a light that follows the pointer (Motion.tsx sets --mx/--my). ───────── */
-.button {
-  border-color: transparent;
-  backdrop-filter: blur(16px) saturate(1.8); -webkit-backdrop-filter: blur(16px) saturate(1.8);
-  box-shadow: inset 0 0 14px rgba(255, 255, 255, .22), 0 10px 26px -12px rgba(0, 0, 0, .4), 0 2px 4px -2px rgba(0, 0, 0, .15);
-  transition: color .3s, background-color .3s, scale .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .4s;
-}
-.button-dark { background: rgba(14, 14, 14, .82); }
-.button-acid, .button-orange { background: rgba(204, 255, 0, .8); }
-.button::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; padding: 1.5px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .25) 28%, rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, .55) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.button-dark::after { background: linear-gradient(135deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, .12) 30%, rgba(255, 255, 255, .02) 55%, rgba(255, 255, 255, .3) 100%); }
-/* Pointer light inside the glass (replaces the colour flood) */
-.motion-on .button::before {
-  width: 90px; aspect-ratio: 1; left: var(--mx, 50%); top: var(--my, 50%); transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 65%); opacity: 0; transition: opacity .35s;
-}
-.motion-on .button:hover::before { transform: translate(-50%, -50%); opacity: 1; }
-.motion-on .button:hover { scale: 1.05; transition: color .3s, background-color .3s, scale .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .4s; box-shadow: inset 0 0 18px rgba(255, 255, 255, .32), 0 16px 34px -14px rgba(0, 0, 0, .45), 0 2px 4px -2px rgba(0, 0, 0, .15); }
-.motion-on .button:active { scale: .97; }
-.button-dark:hover, .mv-dark .button-dark:hover, .docs-teaser .button-dark:hover, .motion-on .button-dark:hover { background: rgba(14, 14, 14, .82); color: #fff; }
-.button-acid:hover, .button-orange:hover, .motion-on .button-acid:hover, .motion-on .button-orange:hover { background: rgba(204, 255, 0, .9); color: #000; border-color: transparent; }
-.mv-dark .button-dark, .docs-dark .button-dark { background: rgba(255, 255, 255, .1); }
-.mv-dark .button-dark:hover, .docs-dark .button-dark:hover { background: rgba(255, 255, 255, .16); }
-/* Stronger contrast: solid, vivid acid and true black under the glass rim */
-.button-acid, .button-orange { background: linear-gradient(180deg, #dcff3a 0%, #ccff00 45%, #a6e000 100%); }
-.button-acid:hover, .button-orange:hover, .motion-on .button-acid:hover, .motion-on .button-orange:hover { background: linear-gradient(180deg, #e4ff5c 0%, #d2ff14 45%, #b0ea00 100%); }
-.button-dark, .button-dark:hover, .motion-on .button-dark:hover { background: linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 55%, #000 100%); }
-/* Clearer glass: thicker bright rim, a curved shine on the upper half, stronger inner glow */
-.button::after { padding: 2px; background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, .45) 25%, rgba(255, 255, 255, .08) 55%, rgba(255, 255, 255, .8) 100%); }
-.button-dark::after { background: linear-gradient(135deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .2) 28%, rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, .5) 100%); }
-.button { box-shadow: inset 0 0 16px rgba(255, 255, 255, .35), inset 0 -6px 12px -6px rgba(0, 0, 0, .18), 0 12px 28px -12px rgba(0, 0, 0, .45), 0 2px 4px -2px rgba(0, 0, 0, .15); }
-.button-acid, .button-orange { background:
-  radial-gradient(120% 70% at 50% -20%, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .15) 55%, transparent 56%),
-  linear-gradient(180deg, #dcff3a 0%, #ccff00 45%, #a6e000 100%); }
-.button-acid:hover, .button-orange:hover, .motion-on .button-acid:hover, .motion-on .button-orange:hover { background:
-  radial-gradient(120% 70% at 50% -20%, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .2) 55%, transparent 56%),
-  linear-gradient(180deg, #e4ff5c 0%, #d2ff14 45%, #b0ea00 100%); }
-.button-dark, .button-dark:hover, .motion-on .button-dark:hover { background:
-  radial-gradient(120% 70% at 50% -20%, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, .05) 55%, transparent 56%),
-  linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 55%, #000 100%); }
-.mv-dark .button-dark, .docs-dark .button-dark { background:
-  radial-gradient(120% 70% at 50% -20%, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .06) 55%, transparent 56%), rgba(255, 255, 255, .1); }
-/* Clear "water" glass: see-through tint, a small sharp shine top-left, a soft caustic glow at the bottom */
-.button { backdrop-filter: blur(10px) saturate(2) brightness(1.08); -webkit-backdrop-filter: blur(10px) saturate(2) brightness(1.08);
-  box-shadow: inset 0 0 18px rgba(255, 255, 255, .45), inset 0 1px 1px rgba(255, 255, 255, .9), 0 14px 30px -14px rgba(0, 0, 0, .35), 0 2px 6px -3px rgba(0, 0, 0, .18); }
-.button-acid, .button-orange { background:
-  radial-gradient(28px 10px at 26% 22%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
-  radial-gradient(80% 60% at 50% 120%, rgba(255, 255, 255, .55), transparent 70%),
-  linear-gradient(180deg, rgba(214, 255, 40, .55) 0%, rgba(190, 245, 0, .62) 55%, rgba(150, 215, 0, .78) 100%); }
-.button-acid:hover, .button-orange:hover, .motion-on .button-acid:hover, .motion-on .button-orange:hover { background:
-  radial-gradient(28px 10px at 26% 22%, #fff, rgba(255, 255, 255, 0) 70%),
-  radial-gradient(80% 60% at 50% 120%, rgba(255, 255, 255, .65), transparent 70%),
-  linear-gradient(180deg, rgba(214, 255, 40, .68) 0%, rgba(195, 250, 0, .75) 55%, rgba(155, 220, 0, .88) 100%); }
-.button-dark, .button-dark:hover, .motion-on .button-dark:hover { background:
-  radial-gradient(28px 10px at 26% 22%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%),
-  radial-gradient(80% 60% at 50% 120%, rgba(255, 255, 255, .22), transparent 70%),
-  linear-gradient(180deg, rgba(20, 20, 20, .62) 0%, rgba(0, 0, 0, .78) 100%); }
-.mv-dark .button-dark, .docs-dark .button-dark { background:
-  radial-gradient(28px 10px at 26% 22%, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 70%),
-  radial-gradient(80% 60% at 50% 120%, rgba(255, 255, 255, .25), transparent 70%), rgba(255, 255, 255, .08); }
-/* Glass only on touch: at rest the pills are plain solid colour; hover / focus / press turns them into clear water glass */
-.button { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
-.button::after { opacity: 0; transition: opacity .35s ease; }
-.button-acid, .button-orange { background: #ccff00; }
-.button-dark { background: #000; }
-.mv-dark .button-dark, .docs-dark .button-dark { background: #000; border-color: rgba(255, 255, 255, .35); }
-.button:is(:hover, :focus-visible, :active)::after { opacity: 1; }
-.button:is(:hover, :focus-visible, :active) {
-  backdrop-filter: blur(10px) saturate(2) brightness(1.08); -webkit-backdrop-filter: blur(10px) saturate(2) brightness(1.08);
-  box-shadow: inset 0 0 18px rgba(255, 255, 255, .45), inset 0 1px 1px rgba(255, 255, 255, .9), 0 14px 30px -14px rgba(0, 0, 0, .35), 0 2px 6px -3px rgba(0, 0, 0, .18);
-}
-.mv-dark .button-dark:is(:hover, :focus-visible, :active), .docs-dark .button-dark:is(:hover, :focus-visible, :active) { border-color: transparent; background:
-  radial-gradient(28px 10px at 26% 22%, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 70%),
-  radial-gradient(80% 60% at 50% 120%, rgba(255, 255, 255, .25), transparent 70%), rgba(255, 255, 255, .1); }
+/* Cursor ring inverts what is under it (owner choice, 12 Dec 2026): over acid it shows as a big blue dot */
+.cursor-ring { border-color: #fff; mix-blend-mode: difference; }
+.cursor-ring.is-link { background: #fff; border-color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.cursor-ring.is-view { mix-blend-mode: normal; }
+/* Liquid cursor: drops in a goo layer melt together; the layer inverts colours (blue over acid) */
+.cursor-goo { position: fixed; inset: 0; z-index: 1001; pointer-events: none; filter: url(#cursor-goo-f); mix-blend-mode: difference; opacity: 0; transition: opacity .3s; }
+.cursor-goo.is-on { opacity: 1; }
+.cursor-goo .cursor-ring { opacity: 1; background: #fff; border: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; mix-blend-mode: normal; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.cursor-goo .cursor-ring.is-link { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+.cursor-goo .cursor-ring.is-view { width: 90px; height: 90px; margin: -45px 0 0 -45px; background: #fff; }
+.cursor-goo .cursor-ring.is-view::after { content: none; }
+.cursor-bit { position: fixed; left: 0; top: 0; border-radius: 50%; background: #fff; pointer-events: none; }
+.cursor-trail { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+.cursor-neck { width: 24px; height: 24px; margin: -12px 0 0 -12px; scale: 1; }
+.cursor-tip { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+@media (pointer: coarse) { .cursor-goo { display: none; } }

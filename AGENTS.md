@@ -85,6 +85,8 @@ data/preorders.json     LOCAL backup of orders (git-ignored, contains personal d
 - Colours: black `#000`, white `#fff`, acid green `#ccff00` (accent, used sparingly: main buttons, highlights),
   muted text `#6b6b6b`, lines `#dedede`. Dark surfaces: `#0d0d0d`, borders on black `#333`.
   Decorative extras are **grayscale only** (black → white). No other colours.
+  Owner-approved exception (12 Dec 2026): the desktop cursor ring uses colour inversion (mix-blend-mode: difference),
+  so it shows as a big blue dot over acid green. Keep it.
   One owner-approved exception: in the /elyssa comparison, the big "extra parts" number is green when it is 0
   (acid on Elyssa's black card, #2e8b00 on white) and red #e0301e when it is above 0.
 - Fonts: **DM Serif Display** (headings, tight letter-spacing −0.04em, italic `<em>` for emphasis),

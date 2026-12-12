@@ -90,22 +90,65 @@ export default function Motion() {
       });
 
       // Cursor ring: follows the mouse with a soft lag, grows over anything clickable.
+      // It lives in a "goo" layer (blur + sharpen filter), so nearby blobs melt together
+      // like water drops: a small trailing drop, and a liquid bridge that reaches for the
+      // closest button. The whole layer inverts colours (blue over acid green).
+      const goo = document.createElement('div');
+      goo.className = 'cursor-goo';
+      goo.setAttribute('aria-hidden', 'true');
+      goo.innerHTML =
+        '<svg width="0" height="0" style="position:absolute"><filter id="cursor-goo-f"><feGaussianBlur stdDeviation="7"/>' +
+        '<feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -11"/></filter></svg>';
       const ring = document.createElement('div');
       ring.className = 'cursor-ring';
-      ring.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(ring);
+      const trail = document.createElement('div');
+      trail.className = 'cursor-bit cursor-trail';
+      const neck = document.createElement('div');
+      neck.className = 'cursor-bit cursor-neck';
+      const tip = document.createElement('div');
+      tip.className = 'cursor-bit cursor-tip';
+      goo.append(trail, neck, tip, ring);
+      document.body.appendChild(goo);
       const rx = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3' });
       const ry = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3' });
+      const trx = gsap.quickTo(trail, 'x', { duration: 0.8, ease: 'power3' });
+      const tr_y = gsap.quickTo(trail, 'y', { duration: 0.8, ease: 'power3' });
       const CLICKABLE = 'a, button, [role="button"], summary, label, input, select, textarea';
+      const REACH = 110; // px: how far the drop reaches for a button
       const onRing = (e: PointerEvent) => {
-        rx(e.clientX);
-        ry(e.clientY);
-        ring.classList.add('is-on');
+        const { clientX: px, clientY: py } = e;
+        rx(px);
+        ry(py);
+        trx(px);
+        tr_y(py);
+        goo.classList.add('is-on');
         const t = e.target as Element;
-        ring.classList.toggle('is-link', !!t.closest?.(CLICKABLE));
+        const onLink = !!t.closest?.(CLICKABLE);
+        ring.classList.toggle('is-link', onLink);
         ring.classList.toggle('is-view', !!t.closest?.('.work-card, .shop-stage'));
+
+        // Liquid bridge toward the nearest button (only while not already on it).
+        let best: { x: number; y: number; d: number } | null = null;
+        if (!onLink) {
+          document.querySelectorAll<HTMLElement>('.button, .shop-link').forEach((b) => {
+            const r = b.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > innerHeight) return;
+            const nx = Math.max(r.left + r.height / 2, Math.min(px, r.right - r.height / 2));
+            const ny = r.top + r.height / 2;
+            const d = Math.hypot(px - nx, py - ny) - r.height / 2;
+            if (d < REACH && (!best || d < best.d)) best = { x: px + ((nx - px) * (d + r.height / 2 - 6)) / (d + r.height / 2 || 1), y: py + ((ny - py) * (d + r.height / 2 - 6)) / (d + r.height / 2 || 1), d };
+          });
+        }
+        if (best) {
+          const b = best as { x: number; y: number; d: number };
+          const pull = 1 - Math.max(0, b.d) / REACH; // 0 far → 1 touching
+          gsap.to(tip, { x: b.x, y: b.y, scale: 0.4 + pull * 0.9, duration: 0.3, overwrite: 'auto' });
+          gsap.to(neck, { x: (px + b.x) / 2, y: (py + b.y) / 2, scale: pull * 1.1, duration: 0.3, overwrite: 'auto' });
+        } else {
+          gsap.to([tip, neck], { x: px, y: py, scale: 0, duration: 0.45, ease: 'power3', overwrite: 'auto' });
+        }
       };
-      const offRing = () => ring.classList.remove('is-on');
+      const offRing = () => goo.classList.remove('is-on');
       document.addEventListener('pointermove', onRing);
       document.documentElement.addEventListener('pointerleave', offRing);
 
@@ -133,7 +176,7 @@ export default function Motion() {
         document.documentElement.removeEventListener('pointerleave', offRing);
         document.removeEventListener('pointermove', onTilt);
         document.removeEventListener('pointerout', offTilt);
-        ring.remove();
+        goo.remove();
       });
     }
 
