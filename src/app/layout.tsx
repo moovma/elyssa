@@ -6,6 +6,7 @@ import AnalyticsEvents from '../components/AnalyticsEvents';
 import { SITE_URL } from '../lib/site';
 import { SOCIALS } from '../lib/moovma';
 import JsonLd from '../components/JsonLd';
+import Motion from '../components/Motion';
 
 const ORGANIZATION = {
   '@context': 'https://schema.org',
@@ -37,8 +38,8 @@ export const metadata: Metadata = {
   authors: [{ name: 'Moovma', url: SITE_URL }],
   robots: { index: true, follow: true },
   twitter: { card: 'summary_large_image', title: 'Moovma: open hardware from Tunisia', description: 'Home of Elyssa, the first Tunisian dev board (ESP32-S3).', images: ['/product_images/_opt/front_elyssa.webp'] },
-  // Icons come from src/app/favicon.ico, icon.png (512, square) and apple-icon.png (180):
-  // white Moovma logo on a black square. Never transparent: Google shows icons on a white circle.
+  // Icons come from src/app/favicon.ico, icon.png (512) and apple-icon.png (180):
+  // white Moovma logo on a solid black circle (see AGENTS.md section 10).
   openGraph: {
     title: 'Moovma: open hardware from Tunisia',
     description: 'Hardware for makers, built for building things. Home of the Elyssa ESP32-S3 dev board.',
@@ -79,6 +80,7 @@ export default function RootLayout({
         <Analytics />
         <SpeedInsights />
         <AnalyticsEvents />
+        <Motion />
       </body>
     </html>
   );
