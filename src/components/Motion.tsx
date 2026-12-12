@@ -91,6 +91,21 @@ export default function Motion() {
     document.addEventListener('pointerdown', onPress);
     cleanups.push(() => document.removeEventListener('pointerdown', onPress));
 
+    // Phones have no cursor: the blue inverting dot appears where the finger taps
+    // on anything clickable, then melts away (the touch version of the cursor ring).
+    const onTap = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      if (!(e.target as Element).closest('a, button, [role="button"], label, summary')) return;
+      const dot = document.createElement('span');
+      dot.className = 'tap-dot';
+      dot.style.left = `${e.clientX}px`;
+      dot.style.top = `${e.clientY}px`;
+      document.body.appendChild(dot);
+      dot.addEventListener('animationend', () => dot.remove());
+    };
+    document.addEventListener('pointerdown', onTap, { passive: true });
+    cleanups.push(() => document.removeEventListener('pointerdown', onTap));
+
     if (finePointer) {
       const onMove = (e: PointerEvent) => {
         const el = (e.target as Element).closest<HTMLElement>('.button');
