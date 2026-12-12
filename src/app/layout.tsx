@@ -6,7 +6,6 @@ import AnalyticsEvents from '../components/AnalyticsEvents';
 import { SITE_URL } from '../lib/site';
 import { SOCIALS } from '../lib/moovma';
 import JsonLd from '../components/JsonLd';
-import Motion from '../components/Motion';
 
 const ORGANIZATION = {
   '@context': 'https://schema.org',
@@ -80,7 +79,6 @@ export default function RootLayout({
         <Analytics />
         <SpeedInsights />
         <AnalyticsEvents />
-        <Motion />
       </body>
     </html>
   );

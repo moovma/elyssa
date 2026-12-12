@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 const WORDS = ['board', 'idea', 'project', 'maker', 'invention'];
+const MARQUEE = ['Innovation', 'Hardware', 'PCB design', 'Open source', 'Proudly Tunisian', 'The future', 'Community'];
 
 export default async function MoovmaHome() {
   const [gh, work] = await Promise.all([getGithub(), Promise.resolve(getWork())]);
@@ -69,6 +70,13 @@ export default async function MoovmaHome() {
               </li>
             ))}
           </ul>
+        </div>
+        <div className="mv-marquee" aria-hidden="true">
+          <div className="mv-marquee-track">
+            {[...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE].map((w, i) => (
+              <span key={i}>{w}<i>✦</i></span>
+            ))}
+          </div>
         </div>
       </section>
 
