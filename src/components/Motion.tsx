@@ -232,6 +232,14 @@ export default function Motion() {
           tl.fromTo(h, { clipPath: 'inset(-10% -10% 100% -10%)', y: 36 }, { clipPath: 'inset(-10% -10% -25% -10%)', y: 0, duration: 1, ease: 'expo.out' });
           const em = h.querySelectorAll('em');
           if (em.length) tl.from(em, { yPercent: 40, opacity: 0, skewX: -8, duration: 0.9, ease: 'expo.out' }, 0.18);
+          const dot = bouncyDot(h);
+          if (dot) tl.call(() => dot.classList.add('is-in'), [], 0.5);
+        });
+
+        // Bouncy period: the full stop that ends a big heading drops in and bounces.
+        gsap.utils.toArray<HTMLElement>('main h1, .mv-hero h2, .hero h2').forEach((h) => {
+          const dot = bouncyDot(h);
+          if (dot) ScrollTrigger.create({ trigger: h, start: 'top 88%', once: true, onEnter: () => gsap.delayedCall(0.6, () => dot.classList.add('is-in')) });
         });
 
         // Photos drift slower than the page (parallax).
@@ -298,8 +306,36 @@ export default function Motion() {
       window.removeEventListener('load', onLoad);
       offHero();
       ctx?.revert();
+      unwrapDots();
     };
   }, [pathname]);
 
   return null;
+}
+
+/** Wraps the full stop that ends a heading in a span so it can bounce in. */
+function bouncyDot(h: HTMLElement): HTMLElement | null {
+  const existing = h.querySelector<HTMLElement>('.mv-dot');
+  if (existing) return existing;
+  const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+  let last: Text | null = null;
+  while (walker.nextNode()) if ((walker.currentNode as Text).data.trim()) last = walker.currentNode as Text;
+  if (!last || !/\.\s*$/.test(last.data)) return null;
+  const i = last.data.lastIndexOf('.');
+  const dot = document.createElement('span');
+  dot.className = 'mv-dot';
+  dot.textContent = '.';
+  last.data = last.data.slice(0, i) + last.data.slice(i + 1);
+  last.after(dot);
+  return dot;
+}
+
+/** Puts the full stops back as plain text (on page change). */
+function unwrapDots() {
+  document.querySelectorAll('.mv-dot').forEach((d) => {
+    const prev = d.previousSibling;
+    if (prev && prev.nodeType === Node.TEXT_NODE) (prev as Text).data += '.';
+    else d.before('.');
+    d.remove();
+  });
 }
