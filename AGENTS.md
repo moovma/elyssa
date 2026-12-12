@@ -166,8 +166,10 @@ Poster captions are in `WORK_META` (`src/lib/moovma.ts`), keyed by file name.
   emitted as schema.org `FAQPage` JSON-LD. Keep both in sync with `elyssa-docs.ts` when facts change.
   Google ignores llms.txt and needs no special markup for AI answers: what counts there is being indexed.
 - **No `Product` JSON-LD** on /elyssa: Google rejects it without a price or reviews, and we publish neither.
-- Favicon: `src/app/favicon.ico`, `icon.png`, `apple-icon.png` = square, white logo on **black** (owner choice, 22 Nov 2026).
-  Never transparent (invisible on Google's white circle) and avoid changing it again (Google takes weeks to refresh).
+- Favicon: `src/app/favicon.ico`, `icon.png`, `apple-icon.png` = white tree-and-ship logo, large (≈80% of the height), on a
+  **black circle** (owner choice, 11 Dec 2026; was a black square). Corners outside the circle are transparent; the circle itself
+  is solid black, so it stays visible on Google's white circle. Never a white logo straight on transparent. Avoid changing it
+  again (Google takes weeks to refresh).
   Organization JSON-LD logo = `public/PNG/logo-square-black.png` (visible on white). Heavy art is served as WebP
   (`graphics/logo2.webp`, `elyssa_images/*.webp`); the original board PNGs are not linked for download.
 
