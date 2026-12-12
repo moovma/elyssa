@@ -86,6 +86,53 @@ export default function Motion() {
         document.removeEventListener('pointermove', onMove);
         document.removeEventListener('pointerout', onLeave);
       });
+
+      // Cursor ring: follows the mouse with a soft lag, grows over anything clickable.
+      const ring = document.createElement('div');
+      ring.className = 'cursor-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(ring);
+      const rx = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3' });
+      const ry = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3' });
+      const CLICKABLE = 'a, button, [role="button"], summary, label, input, select, textarea';
+      const onRing = (e: PointerEvent) => {
+        rx(e.clientX);
+        ry(e.clientY);
+        ring.classList.add('is-on');
+        const t = e.target as Element;
+        ring.classList.toggle('is-link', !!t.closest?.(CLICKABLE));
+        ring.classList.toggle('is-view', !!t.closest?.('.work-card, .shop-stage, .mv-about-photo'));
+      };
+      const offRing = () => ring.classList.remove('is-on');
+      document.addEventListener('pointermove', onRing);
+      document.documentElement.addEventListener('pointerleave', offRing);
+
+      // Cards tilt in 3D toward the pointer.
+      const TILT = '.mv-product, .mv-social, .work-card, .docs-dl-card, .mv-start-card, .cmp-preset, .mv-service';
+      const onTilt = (e: PointerEvent) => {
+        const card = (e.target as Element).closest?.<HTMLElement>(TILT);
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        const dx = (e.clientX - r.left) / r.width - 0.5;
+        const dy = (e.clientY - r.top) / r.height - 0.5;
+        card.style.setProperty('--tilt', `${-dy} ${dx} 0 ${Math.hypot(dx, dy) * 9}deg`);
+        card.style.setProperty('--gx', `${(dx + 0.5) * 100}%`);
+        card.style.setProperty('--gy', `${(dy + 0.5) * 100}%`);
+      };
+      const offTilt = (e: PointerEvent) => {
+        const card = (e.target as Element).closest?.<HTMLElement>(TILT);
+        if (card && !card.contains(e.relatedTarget as Node)) card.style.removeProperty('--tilt');
+      };
+      document.addEventListener('pointermove', onTilt);
+      document.addEventListener('pointerout', offTilt);
+
+      cleanups.push(() => {
+        document.removeEventListener('pointermove', onRing);
+        document.documentElement.removeEventListener('pointerleave', offRing);
+        document.removeEventListener('pointermove', onTilt);
+        document.removeEventListener('pointerout', offTilt);
+        ring.remove();
+      });
     }
 
     return () => {
@@ -103,6 +150,7 @@ export default function Motion() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     let ctx: gsap.Context | null = null;
+    let offHero = () => {};
 
     // Wait one frame so the new page is in the DOM.
     const id = requestAnimationFrame(() => {
@@ -124,6 +172,50 @@ export default function Motion() {
             scrollTrigger: { trigger: img.parentElement ?? img, start: 'top bottom', end: 'bottom top', scrub: true },
           });
         });
+
+        // Dark bands open up from a rounded card to full width as they arrive.
+        gsap.utils.toArray<HTMLElement>('.mv-dark, .docs-dark').forEach((band) => {
+          gsap.fromTo(band, { clipPath: 'inset(0% 3% 0% 3% round 40px)' }, {
+            clipPath: 'inset(0% 0% 0% 0% round 0px)',
+            ease: 'none',
+            scrollTrigger: { trigger: band, start: 'top bottom', end: 'top 35%', scrub: true },
+          });
+        });
+
+        // Pictures are uncovered by a wipe the first time they come into view.
+        gsap.utils.toArray<HTMLElement>('.mv-featured-img, .mv-about-photo, .shop-stage, .hero-photo').forEach((box) => {
+          gsap.fromTo(box, { clipPath: 'inset(100% 0% 0% 0%)' }, {
+            clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut',
+            scrollTrigger: { trigger: box, start: 'top 85%', once: true },
+          });
+          const img = box.querySelector('img');
+          if (img && !img.matches(PARALLAX)) {
+            gsap.from(img, { scale: 1.25, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: box, start: 'top 85%', once: true } });
+          }
+        });
+
+        // The slogan lines slide against each other while you scroll.
+        gsap.utils.toArray<HTMLElement>('.mv-slogan span').forEach((line, i) => {
+          gsap.fromTo(line, { xPercent: i % 2 ? 18 : -18 }, {
+            xPercent: i % 2 ? -6 : 6,
+            ease: 'none',
+            scrollTrigger: { trigger: line.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
+          });
+        });
+
+        // Hero: the copy drifts up and fades as you leave; the pinwheel follows the mouse.
+        const hero = document.querySelector<HTMLElement>('.mv-hero .section-wrap');
+        if (hero) {
+          gsap.to(hero, { yPercent: -12, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+        }
+        const gfx = document.querySelector<HTMLElement>('.mv-hero .gfx');
+        if (gfx && window.matchMedia('(pointer: fine)').matches) {
+          const gx = gsap.quickTo(gfx, 'x', { duration: 1.2, ease: 'power3' });
+          const gy = gsap.quickTo(gfx, 'y', { duration: 1.2, ease: 'power3' });
+          const onHero = (e: PointerEvent) => { gx((e.clientX / innerWidth - 0.5) * 50); gy((e.clientY / innerHeight - 0.5) * 40); };
+          window.addEventListener('pointermove', onHero);
+          offHero = () => window.removeEventListener('pointermove', onHero);
+        }
 
         // The marquee leans with the scroll speed.
         const track = document.querySelector<HTMLElement>('.mv-marquee-track');
@@ -148,6 +240,7 @@ export default function Motion() {
     return () => {
       cancelAnimationFrame(id);
       window.removeEventListener('load', onLoad);
+      offHero();
       ctx?.revert();
     };
   }, [pathname]);

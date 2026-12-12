@@ -1297,3 +1297,21 @@ img, svg, video, canvas { max-width: 100%; }
   .scroll-progress { display: none; }
   .button::before, .text-link::after { display: none; }
 }
+
+/* ───────── Premium layer: cursor ring, 3D card tilt with light, image wipes ───────── */
+.cursor-ring { position: fixed; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid #8a8a8a; border-radius: 50%; pointer-events: none; z-index: 1001; opacity: 0; transition: opacity .3s, width .35s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1), margin .35s cubic-bezier(.2, .8, .2, 1), background-color .35s; }
+.cursor-ring.is-on { opacity: 1; }
+.cursor-ring.is-link { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-color: transparent; backdrop-filter: grayscale(1) invert(1); -webkit-backdrop-filter: grayscale(1) invert(1); }
+.cursor-ring.is-view { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: #000; border-color: #000; }
+.cursor-ring.is-view::after { content: 'VIEW'; position: absolute; inset: 0; display: grid; place-items: center; font: 10px var(--mono); letter-spacing: .1em; color: #fff; }
+@media (pointer: coarse) { .cursor-ring { display: none; } }
+
+.motion-on :is(.mv-products, .mv-socials, .work-grid, .docs-dl-grid, .mv-start-grid, .cmp-presets, .cmp-preset-row, .mv-services) { perspective: 1000px; }
+.motion-on :is(.mv-product, .mv-social, .work-card, .docs-dl-card, .mv-start-card, .cmp-preset, .mv-service) {
+  rotate: var(--tilt, 0 0 1 0deg); transform-style: preserve-3d;
+  transition: border-color .2s, background .2s, color .2s, transform .3s, box-shadow .3s, rotate .5s cubic-bezier(.2, .8, .2, 1);
+  background-image: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .08), transparent 55%);
+}
+.motion-on :is(.work-card, .docs-dl-card, .mv-start-card, .cmp-preset, .mv-service) { background-image: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(0, 0, 0, .05), transparent 55%); }
+.motion-on .mv-start-card:hover { background-image: none; }
+.motion-on .mv-slogan { overflow: hidden; }
