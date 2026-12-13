@@ -1337,3 +1337,6 @@ img, svg, video, canvas { max-width: 100%; }
 @keyframes mv-dot { 0% { transform: translateY(-.9em); opacity: 0; } 40% { transform: translateY(0) scale(1.25, .7); opacity: 1; } 60% { transform: translateY(-.18em); } 80% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; opacity: 1; } }
 /* Computers get the motion version of the hero (no word strip); phones keep the original (owner decision, 13 Dec 2026) */
 @media (hover: hover) and (pointer: fine) { .mv-hero { padding-bottom: 88px; } .mv-marquee { display: none; } }
+/* Elyssa hero: six board slices that fan out on load (computers only, built by Motion.tsx) */
+.boards-fan { position: absolute; pointer-events: none; }
+.boards-fan span { position: absolute; top: 0; height: 100%; background-repeat: no-repeat; will-change: transform; }

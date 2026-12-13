@@ -222,10 +222,15 @@ export default function Motion() {
     gsap.registerPlugin(ScrollTrigger);
     let ctx: gsap.Context | null = null;
     let offHero = () => {};
+    let offFan = () => {};
 
     // Wait one frame so the new page is in the DOM.
     const id = requestAnimationFrame(() => {
       ctx = gsap.context(() => {
+        // Elyssa hero: the six boards start stacked in the middle and fan out to their places.
+        const logo = document.querySelector<HTMLImageElement>('.hero-logo-img');
+        if (logo) offFan = fanBoards(logo);
+
         // Headings rise out of a mask; the italic <em> follows a beat later.
         gsap.utils.toArray<HTMLElement>(HEADINGS).forEach((h) => {
           if (h.closest('.mv-hero, .hero')) return;
@@ -306,6 +311,7 @@ export default function Motion() {
       cancelAnimationFrame(id);
       window.removeEventListener('load', onLoad);
       offHero();
+      offFan();
       ctx?.revert();
       unwrapDots();
     };
@@ -345,4 +351,87 @@ function unwrapDots() {
 function motionAllowed() {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Left edge of each board in /graphics/logo2.webp (1960 px wide); each board is 293 px wide. */
+const BOARDS = [17, 347, 674, 1004, 1331, 1661];
+const SHEET_W = 1960;
+const BOARD_W = 293;
+
+/**
+ * Covers the hero image with six slices of itself (one per board), stacks them in the
+ * middle and fans them out to their real places. Then the boards make room for the mouse:
+ * the ones near it slide away and lean, leaving a gap where the pointer is.
+ */
+function fanBoards(img: HTMLImageElement): () => void {
+  const parent = img.parentElement;
+  let fan: HTMLDivElement | null = null;
+  let tween: gsap.core.Tween | null = null;
+  let offRoom = () => {};
+  const place = () => {
+    if (fan) fan.style.cssText = `left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px`;
+  };
+  const resize = new ResizeObserver(place);
+
+  const makeRoom = (slices: HTMLElement[]) => {
+    if (!parent) return;
+    const moveX = slices.map((b) => gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3' }));
+    const turn = slices.map((b) => gsap.quickTo(b, 'rotation', { duration: 0.5, ease: 'power3' }));
+    const onMove = (e: PointerEvent) => {
+      const box = fan!.getBoundingClientRect();
+      const w = box.width * (BOARD_W / SHEET_W);
+      slices.forEach((_, i) => {
+        const cx = box.left + box.width * ((BOARDS[i] + BOARD_W / 2) / SHEET_W);
+        const d = cx - e.clientX;
+        const side = d < 0 ? -1 : 1;
+        const k = Math.max(0, 1 - Math.abs(d) / (w * 2.5));
+        moveX[i](side * k * 34);
+        turn[i](side * k * 3);
+      });
+    };
+    const onLeave = () => slices.forEach((_, i) => { moveX[i](0); turn[i](0); });
+    parent.addEventListener('pointermove', onMove);
+    parent.addEventListener('pointerleave', onLeave);
+    offRoom = () => {
+      parent.removeEventListener('pointermove', onMove);
+      parent.removeEventListener('pointerleave', onLeave);
+    };
+  };
+
+  const start = () => {
+    if (!parent || !img.offsetWidth) return;
+    parent.style.position = 'relative';
+    fan = document.createElement('div');
+    fan.className = 'boards-fan';
+    fan.setAttribute('aria-hidden', 'true');
+    place();
+    resize.observe(img);
+    const slices = BOARDS.map((l) => {
+      const b = document.createElement('span');
+      b.style.left = `${(l / SHEET_W) * 100}%`;
+      b.style.width = `${(BOARD_W / SHEET_W) * 100}%`;
+      b.style.backgroundImage = `url(${img.currentSrc || img.src})`;
+      b.style.backgroundSize = `${(SHEET_W / BOARD_W) * 100}% 100%`;
+      b.style.backgroundPosition = `${(l / (SHEET_W - BOARD_W)) * 100}% 0`;
+      fan!.appendChild(b);
+      return b;
+    });
+    parent.appendChild(fan);
+    img.style.visibility = 'hidden';
+    tween = gsap.fromTo(slices, {
+      xPercent: (i: number) => ((SHEET_W / 2 - (BOARDS[i] + BOARD_W / 2)) / BOARD_W) * 100,
+      rotation: (i: number) => (i - 2.5) * 5,
+    }, { xPercent: 0, rotation: 0, duration: 1.2, ease: 'power3.inOut', delay: 0.25, onComplete: () => makeRoom(slices) });
+  };
+  if (img.complete) start();
+  else img.addEventListener('load', start, { once: true });
+  return () => {
+    img.removeEventListener('load', start);
+    resize.disconnect();
+    offRoom();
+    tween?.kill();
+    fan?.remove();
+    fan = null;
+    img.style.visibility = '';
+  };
 }
