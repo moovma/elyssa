@@ -85,6 +85,8 @@ data/preorders.json     LOCAL backup of orders (git-ignored, contains personal d
 - Colours: black `#000`, white `#fff`, acid green `#ccff00` (accent, used sparingly: main buttons, highlights),
   muted text `#6b6b6b`, lines `#dedede`. Dark surfaces: `#0d0d0d`, borders on black `#333`.
   Decorative extras are **grayscale only** (black → white). No other colours.
+  Owner-approved exception (12 Dec 2026): the desktop cursor ring uses colour inversion (mix-blend-mode: difference),
+  so it shows as a big blue dot over acid green. Keep it.
   One owner-approved exception: in the /elyssa comparison, the big "extra parts" number is green when it is 0
   (acid on Elyssa's black card, #2e8b00 on white) and red #e0301e when it is above 0.
 - Fonts: **DM Serif Display** (headings, tight letter-spacing −0.04em, italic `<em>` for emphasis),
@@ -92,6 +94,7 @@ data/preorders.json     LOCAL backup of orders (git-ignored, contains personal d
 - Layout: full-width bands alternating **white / black**; content width 1180 px; square cards with 1 px lines;
   **pill buttons** (radius 9999px); section labels like `01  WHAT IS MOOVMA`.
 - Motion: subtle (fade/slide-in on scroll, slow spin), always respects `prefers-reduced-motion`.
+- **Computers only for the extra motion** (owner decision, 13 Dec 2026): `src/components/Motion.tsx` (GSAP + Lenis: cursor dot and droplet, tilt, glass click flash, bouncy period, reveals) and its CSS run only with `(hover: hover) and (pointer: fine)`. Phones and tablets keep the plain site exactly as before 12 Dec 2026 (including the word strip under the home hero). Never add these effects to phones.
 - Must work from 320 px phones to 2560 px screens, no sideways scroll, tap targets ≥ 32–44 px, inputs ≥ 16 px on mobile.
 
 ## 6. Pre-orders + Supabase
