@@ -21,6 +21,8 @@ npm run build          # production build (must pass before every push)
 npm run images         # make web-sized copies of photos/posters (see §7)
 npm run graphics       # rebuild the vector decorative shapes (see §8)
 npm run schematic      # repair + brand the schematic PDF after a new KiCad export (see §9)
+npm run firmware       # compile firmware/<name>/<name>.ino for Elyssa into public/flash/<name>/ (browser upload, see §2 /projects)
+                       # ELYSSA_VARIANT=<path to Elyssa-dev-board/platform/variants/elyssa> to build with an unreleased pins_arduino.h
 node scripts/resync-preorders.mjs          # dry run: orders in the local backup missing from Supabase
 node scripts/resync-preorders.mjs --apply  # push them
 ```
@@ -36,7 +38,8 @@ Deploy = push to `main` on GitHub; Vercel builds automatically.
 | `/elyssa` | `src/app/elyssa/page.tsx` | **Elyssa overview**: hero, interactive 3D board, the idea (mission), **comparison** with ESP32-S3-DevKitC-1 and Arduino Uno R3 (the only spec list on the page, see §9), quick start, docs teaser, pre-order banner + FAQ |
 | `/shop` | `src/app/shop/page.tsx` | Elyssa product page: photo gallery, benefits, how pre-ordering works, links to Overview / Pre-order / Docs. **No price shown here** (owner decision) |
 | `/preorder` | `src/app/preorder/page.tsx` | Pre-order form (quantity 1–10, desired price pills, student switch) → black "wipe" transition → inverted confirmation that reveals the price (70 DT), over a "warp speed" streak background (`WarpBackground.tsx`, canvas, grayscale + acid). Dev only: `/preorder?preview=confirm` shows the confirmation without ordering |
-| `/docs` | `src/app/docs/page.tsx` | Technical docs: downloads (schematic, **pin card** PDF only = `public/elyssa_images/elyssa-pin-card.pdf`, made from `poster/pinout-source/pin-card.html`; owner decision: no separate top/back pinout PNGs, CSV or pin card PNG), pinout, **pin finder** (`PinFinder.tsx`: type a pin name to see all its data; the pin safety and "what each pin can do" tables open in a pop-up via "Show full table"), power rules + table, disclaimer, contact |
+| `/docs` | `src/app/docs/page.tsx` | Technical docs: **Explore the board** first (`ElyssaExplorer.tsx`, data in `src/lib/explorer-parts.ts`: front + back cut-outs `elyssa_images/elyssa-front-cut.webp` / `elyssa-back-cut.webp` made from `poster/elyssa-front-back.png`; invisible part areas measured in cut-out pixels; pointing shows the name beside the part, never on it; click/tap opens a card with the part's built-in names and functions from `elyssa-api.ts`; AMBOUBA and project links stay hidden until `PROJECTS_PUBLIC`), downloads (schematic, **pin card** PDF only = `public/elyssa_images/elyssa-pin-card.pdf`, made from `poster/pinout-source/pin-card.html`; owner decision: no separate top/back pinout PNGs, CSV or pin card PNG), pinout, **pin finder** (`PinFinder.tsx`: type a pin name to see all its data; the pin safety and "what each pin can do" tables open in a pop-up via "Show full table"), power rules + table, disclaimer, contact |
+| `/projects`, `/projects/<slug>` | `src/app/projects/page.tsx`, `[slug]/page.tsx` | **Elyssa projects, HIDDEN for now** (owner decision, 14 Dec 2026): short lessons that teach the built-in Moovma functions (project 01 = AMBOUBA, blink the red LED (AMBOUBA = red LED, GPIO 39, from board package 1.1.4)), plus the full list of built-in functions and names (`src/lib/elyssa-api.ts`, from `pins_arduino.h`: keep in sync). Lesson data in `src/lib/projects.ts`. Code in Arduino IDE colours, read from `firmware/<sketch>/<sketch>.ino` (comments in English + Tunisian). "Upload to Elyssa" button (`FlashElyssa.tsx`, Web Serial + esptool-js, Chrome/Edge on computers) flashes `public/flash/<sketch>/`: rebuild with `npm run firmware` after editing a sketch. noindex (meta + X-Robots-Tag in `next.config.mjs`), not in the sitemap, not linked. Page flow (owner: keep it simple): short intro → "Try it now" (1 plug in → 2 code in tabs → 3 Upload button → 4 watch it blink) → video → how the code works → try this / new words → FAQ → next. To launch: `PROJECTS_PUBLIC = true` in `src/lib/projects-flag.ts` (also turns on the links: Elyssa navbar "Projects", home "I want to learn" card, /elyssa band after the quick start), remove the header block, add to sitemap + llms.txt. |
 | `/api/preorder` | `src/app/api/preorder/route.ts` | Saves a pre-order to Supabase (+ local JSON backup) |
 | `/sitemap.xml`, `/robots.txt` | `src/app/sitemap.ts`, `robots.ts` | SEO, built from `SITE_URL` |
 
@@ -89,6 +92,7 @@ data/preorders.json     LOCAL backup of orders (git-ignored, contains personal d
   so it shows as a big blue dot over acid green. Keep it.
   One owner-approved exception: in the /elyssa comparison, the big "extra parts" number is green when it is 0
   (acid on Elyssa's black card, #2e8b00 on white) and red #e0301e when it is above 0.
+  Owner-approved exception (14 Dec 2026): code shown on project pages uses Arduino IDE colours (`src/lib/highlight.ts`, `.ino-*` classes), so it reads like the Arduino IDE.
 - Fonts: **DM Serif Display** (headings, tight letter-spacing −0.04em, italic `<em>` for emphasis),
   **Manrope** (body), **DM Mono** (10–11 px UPPERCASE labels, letter-spacing .07em).
 - Layout: full-width bands alternating **white / black**; content width 1180 px; square cards with 1 px lines;

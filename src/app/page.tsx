@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PROJECTS_PUBLIC } from '../lib/projects-flag';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ScrollReveal from '../components/ScrollReveal';
@@ -84,7 +85,11 @@ export default async function MoovmaHome() {
       <section className="mv-start" aria-label="Where to start">
         <div className="section-wrap mv-start-grid">
           <Link href="/shop" className="mv-start-card"><small>I want a board</small><strong>Get your hands on Elyssa</strong><b>→</b></Link>
-          <Link href="/elyssa#quickstart" className="mv-start-card"><small>I want to learn</small><strong>Blink an LED in six steps</strong><b>→</b></Link>
+          {PROJECTS_PUBLIC ? (
+            <Link href="/projects/ambouba" className="mv-start-card"><small>I want to learn</small><strong>Blink AMBOUBA, your first project</strong><b>→</b></Link>
+          ) : (
+            <Link href="/elyssa#quickstart" className="mv-start-card"><small>I want to learn</small><strong>Blink an LED in six steps</strong><b>→</b></Link>
+          )}
           <a href="#contact" className="mv-start-card"><small>I have an idea</small><strong>Tell us what you are building</strong><b>↓</b></a>
         </div>
       </section>

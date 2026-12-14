@@ -30,3 +30,6 @@ Thumbs.db
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Arduino build output (the web uploader uses public/flash, built by npm run firmware)
+firmware/*/build/

@@ -4,6 +4,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import ContactForm from '../../components/ContactForm';
 import PinFinder from '../../components/PinFinder';
+import ElyssaExplorer from '../../components/ElyssaExplorer';
 import Gfx, { CONTENT_RIGHT } from '../../components/Gfx';
 import {
   CONTACT_EMAIL,
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   title: 'Elyssa technical docs: schematic, pinout, pin safety, power',
   alternates: { canonical: '/docs' },
   description:
-    'Download the Elyssa schematic (PDF), the pinout, and check which pins are safe to use, plus power regulation and safe operating ranges.',
+    'Explore every part of Elyssa and its built-in functions, download the schematic (PDF), the pinout, and check which pins are safe to use, plus power regulation and safe operating ranges.',
 };
 
 export default function DocsPage() {
@@ -39,6 +40,7 @@ export default function DocsPage() {
           Do not guess, check. The schematic, the pinout, which pins are safe for what, and the power limits, straight from the board files and the open-source repository. Built to save you hours (and a few chips).
         </p>
         <nav className="docs-jump" aria-label="On this page">
+          <a href="#explore">Explore the board</a>
           <a href="#downloads">Downloads</a>
           <a href="#pinout">Pinout</a>
           <a href="#pin-safety">Pin safety</a>
@@ -48,9 +50,19 @@ export default function DocsPage() {
       </header>
 
       {/* white */}
+      <section className="docs-band exp-band exp-band-light" id="explore">
+        <div className="section-wrap">
+          <div className="section-label"><span>01</span><span>Explore the board</span></div>
+          <h2>Point at a part, <em>meet it.</em></h2>
+          <p className="docs-lead">Every part of Elyssa, what it does, and the built-in names and functions you use in your code. No library to install.</p>
+          <ElyssaExplorer />
+        </div>
+      </section>
+
+      {/* white */}
       <section className="docs-band" id="downloads">
         <div className="section-wrap">
-          <div className="section-label"><span>01</span><span>Downloads</span></div>
+          <div className="section-label"><span>02</span><span>Downloads</span></div>
           <div className="docs-dl-grid">
             <a className="docs-dl-card docs-dl-acid" href={SCHEMATIC_PDF} download="elyssa-schematic.pdf">
               <small>PDF</small>
@@ -71,7 +83,7 @@ export default function DocsPage() {
       {/* black */}
       <section className="docs-band docs-dark" id="pinout">
         <div className="section-wrap">
-          <div className="section-label"><span>02</span><span>Pinout</span></div>
+          <div className="section-label"><span>03</span><span>Pinout</span></div>
           <h2>Header J12, <em>top to bottom.</em></h2>
           <p className="docs-lead">
             Names follow the silkscreen and work in sketches without any <code>#include</code>. IO0 to IO6 are GPIO1 to
@@ -80,7 +92,7 @@ export default function DocsPage() {
           </p>
           <div className="pinout-layout">
             <div className="pinout-board">
-              <img src="/elyssa_images/elyssa_top.webp" width={1100} height={2087} loading="lazy" alt="Elyssa board, top view, with header labels" />
+              <img src="/elyssa_images/elyssa-front-cut.webp" width={450} height={936} loading="lazy" alt="Elyssa board, top view, with header labels" />
             </div>
             <div>
               <ol className="pin-chart" aria-label="Header pin list">
@@ -107,7 +119,7 @@ export default function DocsPage() {
       {/* white */}
       <section className="docs-band" id="pin-safety">
         <div className="section-wrap">
-          <div className="section-label"><span>03</span><span>Which pin is safe for what</span></div>
+          <div className="section-label"><span>04</span><span>Which pin is safe for what</span></div>
           <h2>Is this pin <em>safe?</em></h2>
           <p className="docs-lead">
             Type the name printed next to a pin to see what it does and whether it is safe to use. Want everything at once?
@@ -120,7 +132,7 @@ export default function DocsPage() {
       {/* black */}
       <section className="docs-band docs-dark" id="power">
         <div className="section-wrap">
-          <div className="section-label"><span>04</span><span>Power &amp; safe ranges</span></div>
+          <div className="section-label"><span>05</span><span>Power &amp; safe ranges</span></div>
           <h2>Power, regulation <em>and limits.</em></h2>
           <p className="docs-lead">Four rules to read before you plug anything in, then every number that matters.</p>
 
@@ -163,7 +175,7 @@ export default function DocsPage() {
         <div className="section-wrap">
           <div className="docs-cta-grid">
             <div>
-              <div className="section-label"><span>05</span><span>Questions &amp; pre-order</span></div>
+              <div className="section-label"><span>06</span><span>Questions &amp; pre-order</span></div>
               <h2>Still have <em>a question?</em></h2>
               <p className="docs-lead">
                 Ask about pins, power or the pre-order. Send the form and we reply by email, or write to{' '}

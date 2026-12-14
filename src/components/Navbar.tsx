@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { PROJECTS_PUBLIC } from '../lib/projects-flag';
 
 type Variant = 'elyssa' | 'moovma';
 
@@ -11,6 +12,7 @@ const LINKS: Record<Variant, { href: string; label: string; internal?: boolean }
     { href: '/elyssa#anatomy', label: '3D Anatomy' },
     { href: '/elyssa#compare', label: 'Compare' },
     { href: '/elyssa#quickstart', label: 'Quick Start' },
+    ...(PROJECTS_PUBLIC ? [{ href: '/projects', label: 'Projects', internal: true }] : []),
     { href: '/docs', label: 'Tech docs', internal: true },
   ],
   moovma: [
