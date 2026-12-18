@@ -51,10 +51,11 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
     if (busy.current) return;
     busy.current = true;
     setMsg('');
-    // a live code box (LiveCode) in this tab or another tab may hold the port: ask it to let go, wait until it has
-    await freeLivePorts();
     try {
+      // the port list first: Chrome only shows it right after the click
       const port: AnyPort = await serial().requestPort({ filters: [{ usbVendorId: ESPRESSIF_VID }] });
+      // a live code box (LiveCode) in this tab or another tab may hold the port: ask it to let go, wait until it has
+      await freeLivePorts();
       const info = port.getInfo();
       if (info.usbProductId === USB_JTAG_PID) {
         // already in upload mode: flash right away
