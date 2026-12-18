@@ -51,13 +51,8 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
     if (busy.current) return;
     busy.current = true;
     setMsg('');
-    // a live code box on the page (LiveCode) may hold the port: ask it to let go and wait until it has
-    const freeing: Promise<unknown>[] = [];
-    window.dispatchEvent(new CustomEvent('elyssa-flash-start', { detail: freeing }));
-    if (freeing.length) {
-      await Promise.race([Promise.all(freeing), sleep(3000)]);
-      await sleep(300);
-    }
+    // a live code box (LiveCode) in this tab or another tab may hold the port: ask it to let go, wait until it has
+    await freeLivePorts();
     try {
       const port: AnyPort = await serial().requestPort({ filters: [{ usbVendorId: ESPRESSIF_VID }] });
       const info = port.getInfo();
@@ -71,6 +66,11 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
       try {
         // 1200 baud = "restart into upload mode" for the Elyssa core (same as Arduino IDE)
         await port.open({ baudRate: 1200 });
+      } catch {
+        // another program has the port (Arduino Serial Monitor, another tab): Elyssa cannot get the restart signal
+        throw new Error('Elyssa is busy: another program is using it. Close the Arduino Serial Monitor and other tabs that show Elyssa projects, then click Upload again.');
+      }
+      try {
         const seq: [boolean, boolean][] = [[true, true], [false, true], [true, true], [true, false], [false, false]];
         for (const [dtr, rts] of seq) {
           await port.setSignals({ dataTerminalReady: dtr, requestToSend: rts });
@@ -96,6 +96,24 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
     } finally {
       busy.current = false;
     }
+  };
+
+  /** Asks every live code box (all tabs) to close Elyssa's port. Boxes that hold it answer "holding", then "freed". */
+  const freeLivePorts = async () => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const ch = new BroadcastChannel('elyssa-port');
+    let holding = 0;
+    let freed = 0;
+    ch.onmessage = (e) => {
+      if (e.data === 'holding') holding++;
+      if (e.data === 'freed') freed++;
+    };
+    ch.postMessage('flash-start');
+    await sleep(300);
+    const end = Date.now() + 3000;
+    while (freed < holding && Date.now() < end) await sleep(100);
+    if (holding) await sleep(400); // let the system close the port
+    ch.close();
   };
 
   /** The upload-mode port, if the browser already allowed it (no click needed). Waits up to `ms`. */

@@ -133,21 +133,22 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
 
   useEffect(() => {
     if (!('serial' in navigator)) { setPhase('unsupported'); return; }
-    // an upload is starting: let go of the port and tell the uploader when it is free
-    const onStart = (e: Event) => {
-      const wait = (e as CustomEvent).detail;
-      if (!port.current) return;
-      const done = disconnect();
-      if (Array.isArray(wait)) wait.push(done);
-    };
+    // an upload is starting (in this tab or another one): let go of the port and tell the uploader when it is free
+    const ch = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('elyssa-port');
+    if (ch) {
+      ch.onmessage = (e) => {
+        if (e.data !== 'flash-start' || !port.current) return;
+        ch.postMessage('holding');
+        void disconnect().then(() => ch.postMessage('freed'));
+      };
+    }
     // after an upload from this page, come alive by itself
     const onDone = (e: Event) => {
       if ((e as CustomEvent).detail === sketch) setTimeout(() => void connect(false), 2500);
     };
-    window.addEventListener('elyssa-flash-start', onStart);
     window.addEventListener('elyssa-flash-done', onDone);
     return () => {
-      window.removeEventListener('elyssa-flash-start', onStart);
+      ch?.close();
       window.removeEventListener('elyssa-flash-done', onDone);
       void disconnect();
     };
