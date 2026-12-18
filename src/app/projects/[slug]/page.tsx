@@ -150,7 +150,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
               <div className="prj-flow-head"><span className="prj-step-n">1</span><div><h3>{p.steps[0].title}</h3><p>{p.steps[0].text}</p></div></div>
             </li>
             <li className="reveal" id="code">
-              <div className="prj-flow-head"><span className="prj-step-n">2</span><div><h3>Pick the code</h3><p>Two versions, same blink. Comments in English and Tunisian.</p></div></div>
+              <div className="prj-flow-head"><span className="prj-step-n">2</span><div><h3>Pick the code</h3><p>{p.codeIntro}</p></div></div>
               <CodeTabs
                 tabs={sketches.map((c) => ({
                   label: c.label.replace(/^Way \d: /, ''),
@@ -160,7 +160,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
                       <Sketch label={`${c.sketch}.ino`} source={c.source} />
                       <div className="prj-flow-head prj-flow-sub"><span className="prj-step-n">3</span><div><h3>{p.steps[1].title}</h3><p>{p.steps[1].text}</p></div></div>
                       {c.flash ? (
-                        <FlashElyssa sketch={c.sketch} label={c.sketch === 'ambouba' ? 'AMBOUBA' : 'this version'} />
+                        <FlashElyssa sketch={c.sketch} label={c.flashLabel ?? 'this version'} />
                       ) : null}
                       <p className="prj-alt">Prefer Arduino IDE? Click Copy code, paste it in a new sketch and click Upload there (needs the <Link href="/elyssa#quickstart">quick start</Link> once).</p>
                     </>

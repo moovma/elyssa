@@ -61,8 +61,8 @@ export default function ProjectsPage() {
             ))}
             <div className="prj-card prj-card-soon reveal">
               <span className="prj-card-n">Coming next</span>
-              <h2>Colours, motion, <em>steps.</em></h2>
-              <p>Mix any colour with setLedRGB(), feel a tap, count your steps.</p>
+              <h2>Motion, taps, <em>steps.</em></h2>
+              <p>Read the motion sensor, feel a tap, count your steps.</p>
             </div>
           </div>
         </div>

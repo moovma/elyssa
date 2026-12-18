@@ -1,0 +1,33 @@
+{
+  "name": "rainbow",
+  "chip": "ESP32-S3",
+  "board": "Elyssa",
+  "package": "moovma:esp32 1.1.3 + local variant",
+  "built": "2026-12-18T01:17:17.249Z",
+  "parts": [
+    {
+      "file": "bootloader.bin",
+      "address": 0,
+      "size": 19968,
+      "sha256": "883bb1e4765f12902e56b4bb901d0504df2ea2396bba8d79a7b29ae87d4b3658"
+    },
+    {
+      "file": "partitions.bin",
+      "address": 32768,
+      "size": 3072,
+      "sha256": "1d9cca96de0fe07ad7fc0648b9878ddecd9ce565e38b589ad20fea698ed4c80c"
+    },
+    {
+      "file": "boot_app0.bin",
+      "address": 57344,
+      "size": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+    },
+    {
+      "file": "app.bin",
+      "address": 65536,
+      "size": 346448,
+      "sha256": "78814206fdcf3ed702369d6f40c64623eb51afc1a0f3918b8c61e59ea08cd11c"
+    }
+  ]
+}
