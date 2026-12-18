@@ -51,6 +51,9 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
     if (busy.current) return;
     busy.current = true;
     setMsg('');
+    // a live panel on the page (LiveElyssa) may hold the port: ask it to let go
+    window.dispatchEvent(new Event('elyssa-flash-start'));
+    await sleep(150);
     try {
       const port: AnyPort = await serial().requestPort({ filters: [{ usbVendorId: ESPRESSIF_VID }] });
       const info = port.getInfo();
@@ -195,6 +198,8 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
       }
       setPct(100);
       setPhase('done');
+      // a live code box (LiveCode) for this sketch connects by itself
+      window.dispatchEvent(new CustomEvent('elyssa-flash-done', { detail: sketch }));
       track('flash_project', { sketch });
     } catch (e) {
       fail(e);

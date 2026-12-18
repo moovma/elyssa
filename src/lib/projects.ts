@@ -17,6 +17,14 @@ export interface ElyssaFn {
   what: string;
 }
 
+export interface LiveRules {
+  down?: number[];
+  up?: number[];
+  press?: number[];
+  /** Show the last number the sketch prints, with this label (e.g. "now"). */
+  printed?: string;
+}
+
 export interface Project {
   slug: string;
   /** Lesson number, shown as "Project 01". */
@@ -36,7 +44,16 @@ export interface Project {
   functions: ElyssaFn[];
   /** One or more sketches: firmware/<sketch>/<sketch>.ino (shown on the page) and public/flash/<sketch>/ (uploaded
    *  from the browser, built by npm run firmware). */
-  code: { label: string; intro: string; sketch: string; /** Name in the Upload box, e.g. "AMBOUBA". Default: this version. */ flashLabel?: string }[];
+  code: {
+    label: string;
+    intro: string;
+    sketch: string;
+    /** Name in the Upload box, e.g. "AMBOUBA". Default: this version. */
+    flashLabel?: string;
+    /** Live code (projects with an input only): line numbers of the sketch to light up while BOOT is held (down),
+     *  released (up), or for a moment at each press (press). Needs firmware/<sketch>/elyssa_link.cpp (hidden). */
+    live?: LiveRules;
+  }[];
   /** Line under "Pick the code", e.g. "Two versions, same blink." */
   codeIntro: string;
   /** What the code does, line by line, in plain words. */
@@ -308,8 +325,8 @@ export const PROJECTS: Project[] = [
       { sig: 'setLedColor(color)', what: 'Shows the result: one named colour in one line (from project 03).' },
     ],
     code: [
-      { label: 'Way 1: hold to light', intro: 'Green while you hold BOOT, off when you let go.', sketch: 'press-me' },
-      { label: 'Way 2: next colour', intro: 'Each press moves to the next of the 8 colours.', sketch: 'press-me-next' },
+      { label: 'Way 1: hold to light', intro: 'Green while you hold BOOT, off when you let go.', sketch: 'press-me', live: { down: [11, 12], up: [13, 14] } },
+      { label: 'Way 2: next colour', intro: 'Each press moves to the next of the 8 colours.', sketch: 'press-me-next', live: { press: [17, 18, 19, 20, 21, 22], down: [23], printed: 'now' } },
     ],
     codeIntro: 'Two versions: hold to light, or press to change colour. Comments in English and Tunisian.',
     codeSteps: [
@@ -330,6 +347,54 @@ export const PROJECTS: Project[] = [
       { q: 'Why does one press jump two colours?', a: 'Buttons bounce: the contact opens and closes a few times in a few milliseconds. Way 2 waits for you to let go and ignores bounces with short delays. If it still happens, make the delays a bit longer.' },
       { q: 'Why INPUT_PULLUP?', a: 'It keeps the pin HIGH when the button is not pressed, so the reading is always clear: HIGH = released, LOW = pressed.' },
       { q: 'Do I need a library?', a: 'No. BOOT_BUTTON and setLedColor() come with the Elyssa board package.' },
+    ],
+    youtube: TEMP_VIDEO,
+    image: IMAGE,
+    repo: REPO,
+  },
+  {
+    slug: 'light-quest',
+    n: 11,
+    title: 'Light quest: all five in',
+    em: 'one',
+    tag: 'Light & button · Interactive recap',
+    level: 'Intermediate',
+    minutes: 20,
+    summary: 'One sketch with five modes, one for each project from 01 to 05. The BOOT button moves from one to the next.',
+    simple:
+      'This project puts everything from projects 01 to 05 together. The BOOT button switches between five modes: AMBOUBA, three lights, rainbow, breathing and your own colour. To make the button work even while the light is waiting, you meet a new trick: a wait() that keeps checking the button.',
+    need: NEED,
+    steps: [
+      { title: 'Plug in Elyssa', text: 'Use a USB-C cable that carries data (some cables only charge).' },
+      { title: 'Click Upload', text: 'Choose Elyssa in the list. It takes about 20 seconds.' },
+      { title: 'Press BOOT', text: 'Mode 1 blinks AMBOUBA. Each press of BOOT moves to the next mode: three lights, rainbow, breathing, orange.' },
+    ],
+    functions: [
+      { sig: 'AMBOUBA · LED_RED · LED_GREEN · LED_BLUE', what: 'The three LED pins by name (projects 01 and 02).' },
+      { sig: 'setLedColor(color)', what: 'One of the 8 ELYSSA_ colours in one line (project 03). Here it also switches the LED off between modes.' },
+      { sig: 'setLedRGB(r, g, b)', what: 'Any brightness from 0 to 255 per colour (project 04). Used for breathing and for the orange of mode 5.' },
+      { sig: 'BOOT_BUTTON', what: 'The BOOT button, LOW when pressed (project 05). Here it moves to the next mode.' },
+    ],
+    code: [{ label: 'Light quest', intro: 'Five modes in one sketch. BOOT moves to the next one.', sketch: 'light-quest', flashLabel: 'Light quest' }],
+    codeIntro: 'One sketch, five modes. Comments in English and Tunisian.',
+    codeSteps: [
+      { title: 'One variable picks the mode', text: 'mode goes from 0 to 4. loop() checks it with if / else if and runs the matching part, from project 01 to 05.' },
+      { title: 'pressed(): one press, one step', text: 'The same code as project 05: it waits until you let go of BOOT and ignores the bounce.' },
+      { title: 'wait() instead of delay()', text: 'wait() waits like delay(), but checks BOOT every 10 ms. If you press it, it moves to the next mode and returns true, so loop() starts the new mode at once.' },
+      { title: 'Back to the start with %', text: '(mode + 1) % MODES counts 0, 1, 2, 3, 4, then back to 0. The % sign gives the rest of a division.' },
+      { title: 'Mode 5: your colour', text: 'setLedRGB(255, 80, 0) mixes orange. Change the three numbers to make it your own colour.' },
+    ],
+    tryThis: [
+      'Add a sixth mode: traffic light from project 03. Change MODES to 6 and add an else if (mode == 4).',
+      'Make the breathing slower: change wait(20) to wait(40).',
+      'Start in rainbow: set int mode = 2; at the top.',
+      'Your colour: change setLedRGB(255, 80, 0) in mode 5, for example to setLedRGB(255, 0, 80).',
+    ],
+    faq: [
+      { q: 'Why does BOOT feel slow in some modes?', a: 'It should not: wait() checks the button every 10 ms. If a mode uses delay() instead of wait(), the button is only checked after the delay ends.' },
+      { q: 'How do I know which mode I am in?', a: 'Open the Serial Monitor at 115200 baud: Elyssa prints Mode 1 to Mode 5 each time you press BOOT.' },
+      { q: 'Why does the LED go off when I change mode?', a: 'wait() calls setLedColor(ELYSSA_OFF) at each change, so the new mode starts from a dark LED and no colour is left over.' },
+      { q: 'Do I need a library?', a: 'No. Everything used here comes with the Elyssa board package.' },
     ],
     youtube: TEMP_VIDEO,
     image: IMAGE,

@@ -51,7 +51,11 @@ const bootApp0 = path.join(platform.dir, 'tools', 'partitions', 'boot_app0.bin')
 const only = process.argv.slice(2);
 
 const sketches = fs.readdirSync(SRC).filter((d) => fs.existsSync(path.join(SRC, d, `${d}.ino`)) && (!only.length || only.includes(d)));
+const LINK = path.join(SRC, '_link', 'elyssa_link.cpp');
 for (const name of sketches) {
+  // Live-code projects: refresh their hidden Elyssa Link copy from the template
+  const linkCopy = path.join(SRC, name, 'elyssa_link.cpp');
+  if (fs.existsSync(linkCopy)) fs.writeFileSync(linkCopy, fs.readFileSync(LINK, 'utf8').replace('__SKETCH__', name));
   const build = fs.mkdtempSync(path.join(os.tmpdir(), `elyssa-${name}-`));
   const args = ['compile', '--fqbn', FQBN, '--output-dir', build];
   if (variant) args.push('--build-property', `build.variant.path=${path.resolve(variant)}`);

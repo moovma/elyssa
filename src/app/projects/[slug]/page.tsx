@@ -9,6 +9,7 @@ import { CopyCode, YouTube } from '../../../components/ProjectBits';
 import { PROJECTS, PROJECTS_PUBLIC, getProject, hasFlash, sketchSource } from '../../../lib/projects';
 import FlashElyssa from '../../../components/FlashElyssa';
 import CodeTabs from '../../../components/CodeTabs';
+import LiveCode from '../../../components/LiveCode';
 import { highlight } from '../../../lib/highlight';
 import { SITE_URL } from '../../../lib/site';
 
@@ -41,7 +42,7 @@ function Sketch({ label, source }: { label: string; source: string }) {
       </div>
       <pre className="ino"><code>
         {lines.map((ln, i) => (
-          <span className="ino-line" key={i}>
+          <span className="ino-line" data-ln={i + 1} key={i}>
             <span className="ino-n" aria-hidden="true">{i + 1}</span>
             {ln.map((t, j) => (t.k === 'plain' ? t.t : <span className={`ino-${t.k}`} key={j}>{t.t}</span>))}
             {'\n'}
@@ -157,7 +158,11 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
                   intro: c.intro,
                   body: (
                     <>
-                      <Sketch label={`${c.sketch}.ino`} source={c.source} />
+                      {c.live && c.flash ? (
+                        <LiveCode sketch={c.sketch} rules={c.live}><Sketch label={`${c.sketch}.ino`} source={c.source} /></LiveCode>
+                      ) : (
+                        <Sketch label={`${c.sketch}.ino`} source={c.source} />
+                      )}
                       <div className="prj-flow-head prj-flow-sub"><span className="prj-step-n">3</span><div><h3>{p.steps[1].title}</h3><p>{p.steps[1].text}</p></div></div>
                       {c.flash ? (
                         <FlashElyssa sketch={c.sketch} label={c.flashLabel ?? 'this version'} />
@@ -174,6 +179,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           </ol>
         </div>
       </section>
+
 
       {p.youtube && (
         <section className="prj-band prj-dark" id="video">

@@ -29,6 +29,7 @@
 - [Project 03, Rainbow](https://www.moovma.tn/projects/rainbow): setLedColor() and the 8 ELYSSA_ colour names
 - [Project 04, Any colour](https://www.moovma.tn/projects/any-colour): setLedRGB(r, g, b), fades and colour mixing with PWM
 - [Project 05, Press me](https://www.moovma.tn/projects/press-me): the BOOT button as an input (BOOT_BUTTON, LOW when pressed)
+- [Project 11, Light quest](https://www.moovma.tn/projects/light-quest): recap of projects 01 to 05 in one sketch, BOOT switches between five modes
 - [Shop](https://www.moovma.tn/shop) and [Pre-order](https://www.moovma.tn/preorder)
 - [GitHub repository](https://github.com/moovma/Elyssa-dev-board): board package, examples, pin definitions, known issues
 

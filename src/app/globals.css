@@ -1639,3 +1639,17 @@ img, svg, video, canvas { max-width: 100%; }
 /* Explorer inside /docs (white band, like the old demo) */
 .exp-band h2 { margin-bottom: 10px; }
 .exp-band .docs-lead { margin-bottom: 34px; }
+/* Live code (LiveCode.tsx): the running lines light up while Elyssa runs the sketch */
+.live-code .ino-line { transition: background .12s ease; }
+.live-code .ino-line.is-live, .live-code .ino-line.is-live .ino-n { background: #ccff00; }
+.live-code .ino-line.is-live .ino-n { color: #000; }
+.live-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border: 1px solid #000; border-top: 0; background: #fafafa; font-size: 14px; }
+.live-code.is-on .live-strip { background: #000; color: #fff; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: #ccff00; animation: live-pulse 1.4s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: .3; } }
+.live-chip { padding: 3px 10px; border: 1px solid #333; border-radius: 9999px; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .07em; color: #9a9a9a; }
+.live-chip.is-down { background: #ccff00; border-color: #ccff00; color: #000; }
+.live-tip { color: #9a9a9a; }
+.live-link { margin-left: auto; min-height: 32px; padding: 4px 14px; border: 1px solid currentColor; border-radius: 9999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.live-link:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } .live-code .ino-line { transition: none; } }

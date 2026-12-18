@@ -3,7 +3,7 @@
   "chip": "ESP32-S3",
   "board": "Elyssa",
   "package": "moovma:esp32 1.1.3 + local variant",
-  "built": "2026-12-18T01:15:26.207Z",
+  "built": "2026-12-18T03:22:37.195Z",
   "parts": [
     {
       "file": "bootloader.bin",
@@ -26,8 +26,8 @@
     {
       "file": "app.bin",
       "address": 65536,
-      "size": 346816,
-      "sha256": "6c5e47d5f0b905767e283157b5fa86514da159c0c7c4be11dbc87177b2a2dd04"
+      "size": 348864,
+      "sha256": "d5214f0a163d55bd21dab39d9c30e92556adbc2bf450ff619ce10d55dd153ee6"
     }
   ]
 }
