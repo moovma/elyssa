@@ -51,9 +51,13 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
     if (busy.current) return;
     busy.current = true;
     setMsg('');
-    // a live panel on the page (LiveElyssa) may hold the port: ask it to let go
-    window.dispatchEvent(new Event('elyssa-flash-start'));
-    await sleep(150);
+    // a live code box on the page (LiveCode) may hold the port: ask it to let go and wait until it has
+    const freeing: Promise<unknown>[] = [];
+    window.dispatchEvent(new CustomEvent('elyssa-flash-start', { detail: freeing }));
+    if (freeing.length) {
+      await Promise.race([Promise.all(freeing), sleep(3000)]);
+      await sleep(300);
+    }
     try {
       const port: AnyPort = await serial().requestPort({ filters: [{ usbVendorId: ESPRESSIF_VID }] });
       const info = port.getInfo();

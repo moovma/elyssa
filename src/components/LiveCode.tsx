@@ -133,7 +133,13 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
 
   useEffect(() => {
     if (!('serial' in navigator)) { setPhase('unsupported'); return; }
-    const onStart = () => void disconnect();
+    // an upload is starting: let go of the port and tell the uploader when it is free
+    const onStart = (e: Event) => {
+      const wait = (e as CustomEvent).detail;
+      if (!port.current) return;
+      const done = disconnect();
+      if (Array.isArray(wait)) wait.push(done);
+    };
     // after an upload from this page, come alive by itself
     const onDone = (e: Event) => {
       if ((e as CustomEvent).detail === sketch) setTimeout(() => void connect(false), 2500);
