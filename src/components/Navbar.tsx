@@ -19,6 +19,7 @@ const LINKS: Record<Variant, { href: string; label: string; internal?: boolean }
     { href: '/#about', label: 'About' },
     { href: '/#services', label: 'Services' },
     { href: '/#products', label: 'Products' },
+    ...(PROJECTS_PUBLIC ? [{ href: '/projects', label: 'Projects', internal: true }] : []),
     { href: '/#work', label: 'Our work' },
     { href: '/#contact', label: 'Contact' },
   ],

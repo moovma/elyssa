@@ -177,6 +177,7 @@ export default async function MoovmaHome() {
               <div className="mv-featured-actions">
                 <Link href="/elyssa" className="button button-acid">Discover Elyssa</Link>
                 <Link href="/preorder" className="button button-dark">Reserve yours</Link>
+                {PROJECTS_PUBLIC && <Link href="/projects" className="text-link">Elyssa projects →</Link>}
                 <Link href="/shop" className="text-link">In the shop →</Link>
               </div>
             </div>

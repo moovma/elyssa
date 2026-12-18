@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/elyssa', priority: 0.9 },
     { path: '/shop', priority: 0.8 },
     { path: '/docs', priority: 0.7 },
+    { path: '/projects', priority: 0.7 },
+    { path: '/projects/ambouba', priority: 0.6 },
     { path: '/preorder', priority: 0.8 },
   ];
   return pages.map((p) => ({ url: `${SITE_URL}${p.path}`, lastModified: new Date(), priority: p.priority }));

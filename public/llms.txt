@@ -23,6 +23,8 @@
 
 - [Elyssa overview](https://www.moovma.tn/elyssa): features, comparison with ESP32-S3-DevKitC-1 and Arduino Uno R3, quick start, FAQ
 - [Technical docs](https://www.moovma.tn/docs): schematic (PDF), pinout, pin finder, pin safety, power rules
+- [Elyssa projects](https://www.moovma.tn/projects): short lessons for the built-in Moovma functions, plus the full list of Elyssa names and functions (hello_elyssa, setLedColor, elyssa_imu_*, pin names)
+- [Project 01, AMBOUBA](https://www.moovma.tn/projects/ambouba): blink the red LED (AMBOUBA = LED_RED, GPIO 39, board package 1.1.4 or newer), with code and one-click upload from Chrome or Edge
 - [Shop](https://www.moovma.tn/shop) and [Pre-order](https://www.moovma.tn/preorder)
 - [GitHub repository](https://github.com/moovma/Elyssa-dev-board): board package, examples, pin definitions, known issues
 

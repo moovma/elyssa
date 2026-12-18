@@ -16,12 +16,6 @@ const nextConfig = {
   },
   async headers() {
     return [
-      // Project pages stay out of search engines until they are launched (PROJECTS_PUBLIC in src/lib/projects.ts).
-      // Remove this block on launch.
-      {
-        source: '/projects/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
-      },
       {
         source: '/elyssa_3d/:path*',
         headers: [
