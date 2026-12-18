@@ -64,12 +64,22 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
         return;
       }
       setPhase('reboot');
-      try {
-        // 1200 baud = "restart into upload mode" for the Elyssa core (same as Arduino IDE)
-        await port.open({ baudRate: 1200 });
-      } catch {
-        // another program has the port (Arduino Serial Monitor, another tab): Elyssa cannot get the restart signal
-        throw new Error('Elyssa is busy: another program is using it. Close the Arduino Serial Monitor and other tabs that show Elyssa projects, then click Upload again.');
+      // 1200 baud = "restart into upload mode" for the Elyssa core (same as Arduino IDE).
+      // Windows can take a moment to release the port after the live connection closed it: try for about 3 s.
+      let lastErr = '';
+      for (let i = 0; ; i++) {
+        try {
+          await port.open({ baudRate: 1200 });
+          break;
+        } catch (e) {
+          lastErr = e instanceof Error ? e.message : String(e);
+          if (i === 5) await freeLivePorts(); // ask again, in case a live box connected in between
+          if (i >= 10) {
+            // another program has the port (Arduino Serial Monitor, another tab): Elyssa cannot get the restart signal
+            throw new Error(`Elyssa is busy: another program is using it. Close the Arduino Serial Monitor and other tabs that show Elyssa projects, then click Upload again. (${lastErr})`);
+          }
+          await sleep(300);
+        }
       }
       try {
         const seq: [boolean, boolean][] = [[true, true], [false, true], [true, true], [true, false], [false, false]];
