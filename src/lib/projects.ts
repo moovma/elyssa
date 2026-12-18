@@ -59,6 +59,10 @@ const NEED = [
   'Or Arduino IDE 2 with the Elyssa board package 1.1.4 or newer (see the quick start), to change the code',
 ];
 
+// Temporary (owner decision, 18 Dec 2026): every project shows Moovma's long YouTube video until each project has
+// its own. Replace TEMP_VIDEO per project when the videos exist.
+const TEMP_VIDEO = { id: 'PC6VimrjFi0', title: 'Designing a wireless switch with the ESP32-C3 using KiCad', uploadDate: '2026-08-11T18:52:31-07:00', seconds: 902 };
+
 const IMAGE = { src: '/product_images/_opt/front_elyssa_nobackground.webp', width: 1400, height: 1867, alt: 'Elyssa board, front' };
 
 export const PROJECTS: Project[] = [
@@ -128,8 +132,7 @@ export const PROJECTS: Project[] = [
       { q: 'Nothing blinks. What should I check?', a: 'Check that Elyssa is chosen under Tools > Board, that the right port is picked, and that your USB-C cable carries data, not only charging.' },
       { q: 'Why is there a 3-second pause at start?', a: 'hello_elyssa() waits up to 3 seconds for the Serial Monitor so you do not miss the banner. Open the monitor, or remove the line if you do not need it.' },
     ],
-    // Temporary: Moovma's only long video for now. Replace with the AMBOUBA video when it exists.
-    youtube: { id: 'PC6VimrjFi0', title: 'Designing a wireless switch with the ESP32-C3 using KiCad', uploadDate: '2026-08-11T18:52:31-07:00', seconds: 902 },
+    youtube: TEMP_VIDEO,
     image: { src: '/product_images/_opt/front_elyssa_nobackground.webp', width: 1400, height: 1867, alt: 'Elyssa board, front' },
     repo: REPO,
   },
@@ -180,6 +183,7 @@ export const PROJECTS: Project[] = [
       { q: 'Do I need a library?', a: 'No. All these names come with the Elyssa board package. No #include is needed.' },
       { q: 'Nothing lights up. What should I check?', a: 'Check that Elyssa is chosen under Tools > Board, that the right port is picked, and that your USB-C cable carries data, not only charging.' },
     ],
+    youtube: TEMP_VIDEO,
     image: IMAGE,
     repo: REPO,
   },
@@ -230,6 +234,7 @@ export const PROJECTS: Project[] = [
       { q: 'Do I need a library?', a: 'No. setLedColor() and the ELYSSA_ colour names come with the Elyssa board package.' },
       { q: 'Nothing lights up. What should I check?', a: 'Check that Elyssa is chosen under Tools > Board, that the right port is picked, and that your USB-C cable carries data, not only charging.' },
     ],
+    youtube: TEMP_VIDEO,
     image: IMAGE,
     repo: REPO,
   },
@@ -277,6 +282,7 @@ export const PROJECTS: Project[] = [
       { q: 'Why does the fade look faster at the dark end?', a: 'Your eyes notice small changes in dim light much more than in bright light. That is normal.' },
       { q: 'Do I need a library?', a: 'No. setLedRGB() comes with the Elyssa board package.' },
     ],
+    youtube: TEMP_VIDEO,
     image: IMAGE,
     repo: REPO,
   },
@@ -325,6 +331,7 @@ export const PROJECTS: Project[] = [
       { q: 'Why INPUT_PULLUP?', a: 'It keeps the pin HIGH when the button is not pressed, so the reading is always clear: HIGH = released, LOW = pressed.' },
       { q: 'Do I need a library?', a: 'No. BOOT_BUTTON and setLedColor() come with the Elyssa board package.' },
     ],
+    youtube: TEMP_VIDEO,
     image: IMAGE,
     repo: REPO,
   },
