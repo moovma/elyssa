@@ -8,12 +8,20 @@ import { track } from '../lib/track';
  * `npm run firmware` into public/flash/<sketch>/. Works in Chrome / Edge on a computer.
  *
  * Elyssa normally runs in USB-OTG (TinyUSB) mode. To flash, the chip must be in its ROM upload mode, which shows
- * up as a NEW port (USB JTAG/serial, PID 0x1001). So: step 1 asks the running sketch to restart into upload mode,
- * step 2 picks the new port and flashes. Users can also press BOOT + RESET by hand and go straight to step 2.
+ * up as a NEW port (USB JTAG/serial, PID 0x1001). No BOOT/RESET buttons needed:
+ *  1. the running sketch is asked to restart into upload mode: 1200-baud "touch" (like Arduino IDE) plus the full
+ *     DTR/RTS sequence the core's USBCDC::_onLineState() waits for: (!DTR,RTS) → (DTR,RTS) → (DTR,!RTS) → (!DTR,!RTS);
+ *  2. the upload-mode port is taken by itself if the browser already allowed it (getPorts), else the user picks it
+ *     once (browser rule: a new device needs one click; Chrome remembers it afterwards);
+ *  3. after flashing, RTC_CNTL_FORCE_DOWNLOAD_BOOT is cleared (set by the restart in step 1, otherwise the reset goes
+ *     back into upload mode: arduino-esp32 issue 6762, same fix as esptool.py) and the chip is reset with RTS.
  */
 
 const ESPRESSIF_VID = 0x303a;
 const USB_JTAG_PID = 0x1001;
+// ESP32-S3: RTC_CNTL_OPTION1_REG, bit 0 = FORCE_DOWNLOAD_BOOT (values from esptool.py targets/esp32s3.py)
+const RTC_CNTL_OPTION1_REG = 0x6000812c;
+const RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK = 0x1;
 
 type Phase = 'idle' | 'reboot' | 'pick' | 'connect' | 'flash' | 'done' | 'error' | 'unsupported';
 
@@ -53,25 +61,52 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
         return;
       }
       setPhase('reboot');
-      await port.open({ baudRate: 115200 });
-      await port.setSignals({ dataTerminalReady: false, requestToSend: true });
-      await sleep(100);
-      await port.setSignals({ dataTerminalReady: true, requestToSend: false });
-      await sleep(100);
-      await port.setSignals({ dataTerminalReady: false, requestToSend: false });
-      await sleep(50);
+      try {
+        // 1200 baud = "restart into upload mode" for the Elyssa core (same as Arduino IDE)
+        await port.open({ baudRate: 1200 });
+        const seq: [boolean, boolean][] = [[true, true], [false, true], [true, true], [true, false], [false, false]];
+        for (const [dtr, rts] of seq) {
+          await port.setSignals({ dataTerminalReady: dtr, requestToSend: rts });
+          await sleep(60);
+        }
+      } catch {
+        /* the board may restart in the middle: that is what we want */
+      }
       try {
         await port.close();
       } catch {
-        /* the board may already be gone: that is what we want */
+        /* already gone */
       }
-      await sleep(1200);
+      busy.current = false;
+      const ready = await waitForUploadPort(6000);
+      if (ready) {
+        await flash(ready);
+        return;
+      }
       setPhase('pick');
     } catch (e) {
       fail(e);
     } finally {
       busy.current = false;
     }
+  };
+
+  /** The upload-mode port, if the browser already allowed it (no click needed). Waits up to `ms`. */
+  const waitForUploadPort = async (ms: number): Promise<AnyPort | null> => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const ports: AnyPort[] = await serial().getPorts();
+      const p = ports.find((x) => {
+        const i = x.getInfo();
+        return i.usbVendorId === ESPRESSIF_VID && i.usbProductId === USB_JTAG_PID;
+      });
+      if (p) {
+        await sleep(1200); // let Windows finish setting up the port
+        return p;
+      }
+      await sleep(250);
+    }
+    return null;
   };
 
   /** Step 2: pick the upload-mode port and write the files. */
@@ -103,9 +138,31 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
       const total = files.reduce((n, f) => n + f.data.length, 0);
 
       const { ESPLoader, Transport } = await import('esptool-js');
-      transport = new Transport(port, false);
-      const loader = new ESPLoader({ transport, baudrate: 921600, romBaudrate: 115200 });
-      const chip = await loader.main('default_reset');
+      // The port is already in upload mode (that is why it is the USB JTAG/serial port): talk to it as it is.
+      // Resetting it again (esptool's default_reset) makes Elyssa start the old sketch and the port vanishes.
+      // The port is already in upload mode (that is why it is the USB JTAG/serial port): talk to it as it is.
+      // Never reset it first (esptool's default_reset): Elyssa would start the old sketch and the port would vanish.
+      // Windows needs a moment after the port appears, so retry a few times.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let loader: any = null;
+      let chip = '';
+      let lastErr: unknown = null;
+      for (let attempt = 1; attempt <= 6 && !chip; attempt++) {
+        try {
+          transport = new Transport(port, false);
+          loader = new ESPLoader({ transport, baudrate: 921600, romBaudrate: 115200 });
+          chip = await loader.main('no_reset');
+        } catch (e) {
+          lastErr = e;
+          try {
+            await transport?.disconnect();
+          } catch {
+            /* ignore */
+          }
+          await sleep(700);
+        }
+      }
+      if (!chip) throw lastErr ?? new Error('Could not talk to Elyssa.');
       if (!/ESP32-S3/i.test(chip)) throw new Error(`This is not an Elyssa (found ${chip}).`);
 
       setPhase('flash');
@@ -122,7 +179,20 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
           setPct(Math.min(100, Math.round((done.reduce((a, b) => a + b, 0) / total) * 100)));
         },
       });
-      await loader.after('hard_reset');
+      // Leave upload mode for good, then reset (esptool-js only lowers RTS, which does not reset the chip)
+      try {
+        await loader.writeReg(RTC_CNTL_OPTION1_REG, 0, RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK);
+      } catch {
+        /* older ROMs: the reset below still works when the flag is not set */
+      }
+      try {
+        await transport.setDTR(false);
+        await transport.setRTS(true);
+        await sleep(120);
+        await transport.setRTS(false);
+      } catch {
+        /* Elyssa restarted and left the port: the reset worked */
+      }
       setPct(100);
       setPhase('done');
       track('flash_project', { sketch });
@@ -167,7 +237,7 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
           {phase === 'error' && (
             <p className="flash-error">
               It did not work: {msg}
-              <br />Try this: hold <strong>BOOT</strong>, press and release <strong>RESET</strong>, release <strong>BOOT</strong>, then click Upload again and choose the port called <strong>USB JTAG/serial debug unit</strong>.
+              <br />Click Upload again. Still stuck? Unplug Elyssa, plug it back in and try once more. Last resort: hold <strong>BOOT</strong>, press and release <strong>RESET</strong>, release <strong>BOOT</strong>, then click Upload and choose <strong>USB JTAG/serial debug unit</strong>.
             </p>
           )}
         </>
@@ -177,9 +247,9 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
 
       {phase === 'pick' && (
         <>
-          <p className="flash-note">Elyssa is ready. Choose it again: now it is called <strong>USB JTAG/serial debug unit</strong>.</p>
+          <p className="flash-note">Elyssa is ready. One more click (only the first time): choose it again, now it is called <strong>USB JTAG/serial debug unit</strong>.</p>
           <button type="button" className="button button-acid flash-go" onClick={pickAndFlash}>Choose the port and upload <span>↑</span></button>
-          <p className="flash-small">Not in the list? Hold BOOT, press RESET, release BOOT, then click the button.</p>
+          <p className="flash-small">Not in the list? Unplug Elyssa, plug it back in, and click Upload again.</p>
         </>
       )}
 
@@ -193,7 +263,6 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
       {phase === 'done' && (
         <>
           <p className="flash-ok">Done! Look at Elyssa: {label} is running.</p>
-          <p className="flash-small">Nothing happens? Press RESET once on the board.</p>
           <button type="button" className="text-link flash-again" onClick={() => setPhase('idle')}>Upload again</button>
         </>
       )}
