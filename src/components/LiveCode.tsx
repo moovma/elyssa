@@ -144,7 +144,14 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
     }
     // after an upload from this page, come alive by itself
     const onDone = (e: Event) => {
-      if ((e as CustomEvent).detail === sketch) setTimeout(() => void connect(false), 2500);
+      if ((e as CustomEvent).detail !== sketch) return;
+      // Elyssa needs a moment to restart and show up again: try a few times
+      void (async () => {
+        for (let i = 0; i < 6 && !port.current; i++) {
+          await new Promise((r) => setTimeout(r, i === 0 ? 2000 : 1500));
+          await connect(false);
+        }
+      })();
     };
     window.addEventListener('elyssa-flash-done', onDone);
     return () => {

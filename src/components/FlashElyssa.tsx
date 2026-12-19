@@ -46,6 +46,18 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const serial = () => (navigator as any).serial;
 
+  /** Step log for support: last upload steps in this browser (localStorage "elyssa-upload-log"), no personal data. */
+  const log = (m: string) => {
+    try {
+      const k = 'elyssa-upload-log';
+      const a: string[] = JSON.parse(localStorage.getItem(k) || '[]');
+      a.push(`${new Date().toISOString().slice(11, 23)} ${sketch}: ${m}`);
+      localStorage.setItem(k, JSON.stringify(a.slice(-80)));
+    } catch {
+      /* private mode */
+    }
+  };
+
   /** Step 1: ask the running Elyssa sketch to restart into upload mode (esptool's DTR/RTS reset sequence). */
   const reboot = async () => {
     if (busy.current) return;
@@ -53,10 +65,10 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
     setMsg('');
     try {
       // the port list first: Chrome only shows it right after the click
+      log('click Upload');
       const port: AnyPort = await serial().requestPort({ filters: [{ usbVendorId: ESPRESSIF_VID }] });
-      // a live code box (LiveCode) in this tab or another tab may hold the port: ask it to let go, wait until it has
-      await freeLivePorts();
       const info = port.getInfo();
+      log(`picked port pid=${info.usbProductId} open=${!!port.readable}`);
       if (info.usbProductId === USB_JTAG_PID) {
         // already in upload mode: flash right away
         busy.current = false;
@@ -64,43 +76,50 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
         return;
       }
       setPhase('reboot');
-      // 1200 baud = "restart into upload mode" for the Elyssa core (same as Arduino IDE).
-      // Windows can take a moment to release the port after the live connection closed it: try for about 3 s.
-      let lastErr = '';
-      for (let i = 0; ; i++) {
+      // a live code box (this tab or another) may hold the port: it lets go first
+      const live = await freeLivePorts();
+      log(`live boxes holding the port: ${live.holding}`);
+      // 1200 baud = "restart into upload mode" for the Elyssa core (same as Arduino IDE). Elyssa often restarts
+      // during open() itself, so open() then fails: that is a success, the upload port shows up right after.
+      for (let i = 0; i < 4; i++) {
+        let opened = false;
         try {
           await port.open({ baudRate: 1200 });
-          break;
+          opened = true;
+          log('opened at 1200');
         } catch (e) {
-          lastErr = e instanceof Error ? e.message : String(e);
-          if (i === 5) await freeLivePorts(); // ask again, in case a live box connected in between
-          if (i >= 10) {
-            // another program has the port (Arduino Serial Monitor, another tab): Elyssa cannot get the restart signal
-            throw new Error(`Elyssa is busy: another program is using it. Close the Arduino Serial Monitor and other tabs that show Elyssa projects, then click Upload again. (${lastErr})`);
+          log(`open (${i}): ${e instanceof Error ? e.message : e}`);
+        }
+        if (opened) {
+          try {
+            const seq: [boolean, boolean][] = [[true, true], [false, true], [true, true], [true, false], [false, false]];
+            for (const [dtr, rts] of seq) {
+              await port.setSignals({ dataTerminalReady: dtr, requestToSend: rts });
+              await sleep(60);
+            }
+          } catch {
+            /* the board restarted in the middle: that is what we want */
           }
-          await sleep(300);
+          try {
+            await port.close();
+          } catch {
+            /* already gone */
+          }
         }
-      }
-      try {
-        const seq: [boolean, boolean][] = [[true, true], [false, true], [true, true], [true, false], [false, false]];
-        for (const [dtr, rts] of seq) {
-          await port.setSignals({ dataTerminalReady: dtr, requestToSend: rts });
-          await sleep(60);
+        const ready = await waitForUploadPort(opened ? 8000 : 3000);
+        log(`upload port: ${ready ? 'found' : 'not found'}`);
+        if (ready) {
+          busy.current = false;
+          await flash(ready);
+          return;
         }
-      } catch {
-        /* the board may restart in the middle: that is what we want */
-      }
-      try {
-        await port.close();
-      } catch {
-        /* already gone */
+        if (opened) break; // restart signal went out but no allowed upload port: ask the user to pick it
+        await sleep(400);
+        if (i === 3) {
+          throw new Error('Elyssa is busy: another program is using it. Close the Arduino Serial Monitor and other tabs that show Elyssa projects, then click Upload again.');
+        }
       }
       busy.current = false;
-      const ready = await waitForUploadPort(6000);
-      if (ready) {
-        await flash(ready);
-        return;
-      }
       setPhase('pick');
     } catch (e) {
       fail(e);
@@ -111,20 +130,19 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
 
   /** Asks every live code box (all tabs) to close Elyssa's port. Boxes that hold it answer "holding", then "freed". */
   const freeLivePorts = async () => {
-    if (typeof BroadcastChannel === 'undefined') return;
+    const r = { holding: 0, freed: 0 };
+    if (typeof BroadcastChannel === 'undefined') return r;
     const ch = new BroadcastChannel('elyssa-port');
-    let holding = 0;
-    let freed = 0;
     ch.onmessage = (e) => {
-      if (e.data === 'holding') holding++;
-      if (e.data === 'freed') freed++;
+      if (e.data === 'holding') r.holding++;
+      if (e.data === 'freed') r.freed++;
     };
     ch.postMessage('flash-start');
     await sleep(300);
     const end = Date.now() + 3000;
-    while (freed < holding && Date.now() < end) await sleep(100);
-    if (holding) await sleep(400); // let the system close the port
+    while (r.freed < r.holding && Date.now() < end) await sleep(100);
     ch.close();
+    return r;
   };
 
   /** The upload-mode port, if the browser already allowed it (no click needed). Waits up to `ms`. */
