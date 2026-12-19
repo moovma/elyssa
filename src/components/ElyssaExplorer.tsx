@@ -4,6 +4,8 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { PARTS, type Part } from '../lib/explorer-parts';
 import { ELYSSA_API } from '../lib/elyssa-api';
+import { highlight } from '../lib/highlight';
+import ApiList from './ApiList';
 import { PROJECTS_PUBLIC } from '../lib/projects-flag';
 
 /** Until the projects launch, hide AMBOUBA (needs the unreleased board package 1.1.4) and links to hidden pages. */
@@ -125,15 +127,12 @@ export default function ElyssaExplorer() {
               )}
               {groups.map((g) => (
                 <details key={g.id} open={groups.length === 1}>
-                  <summary>{g.title} <span>{g.items.filter((it) => PROJECTS_PUBLIC || it.sig !== 'AMBOUBA').length}</span></summary>
-                  <ul className="exp-api">
-                    {g.items.filter((it) => PROJECTS_PUBLIC || it.sig !== 'AMBOUBA').map((it) => (
-                      <li key={it.sig}>
-                        <code>{it.sig}</code>
-                        <span>{clean(it.what)}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <summary>
+                    <span className="exp-sum-title">{g.title}</span>
+                    <span className="exp-sum-count">{g.items.filter((it) => PROJECTS_PUBLIC || it.sig !== 'AMBOUBA').length} to use</span>
+                  </summary>
+                  <p className="exp-group-intro">{g.intro}</p>
+                  <ApiList items={g.items.filter((it) => PROJECTS_PUBLIC || it.sig !== 'AMBOUBA').map((it) => ({ ...it, what: clean(it.what) }))} />
                 </details>
               ))}
             </div>
@@ -141,8 +140,12 @@ export default function ElyssaExplorer() {
 
           {part.example && (
             <div className="exp-example">
-              <p className="exp-label">Example</p>
-              <pre><code>{part.example}</code></pre>
+              <p className="exp-label">Try it in a sketch</p>
+              <pre className="exp-code"><code>
+                {highlight(part.example).map((ln, i) => (
+                  <span key={i}>{ln.map((t, j) => (t.k === 'plain' ? t.t : <span className={`ino-${t.k}`} key={j}>{t.t}</span>))}{'\n'}</span>
+                ))}
+              </code></pre>
             </div>
           )}
 

@@ -1622,7 +1622,7 @@ img, svg, video, canvas { max-width: 100%; }
 .exp-board img { display: block; width: 100%; height: auto; user-select: none; filter: drop-shadow(0 22px 26px rgba(0,0,0,.22)) drop-shadow(0 4px 6px rgba(0,0,0,.12)); }
 .exp-area { position: absolute; padding: 0; border: 0; background: transparent; border-radius: 6px; cursor: pointer; }
 .exp-area:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
-.exp-area.is-on { box-shadow: 0 0 0 2px var(--acid), 0 0 18px rgba(204,255,0,.55); }
+.exp-area.is-on { box-shadow: none; }
 .exp-side-label { display: block; text-align: center; margin-top: 14px; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
 .exp-follow { position: absolute; z-index: 5; pointer-events: none; transform: translate(14px, -130%); white-space: nowrap; background: #000; color: #fff; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .07em; padding: 7px 11px; border-radius: 9999px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -1689,3 +1689,94 @@ img, svg, video, canvas { max-width: 100%; }
   .ft-col:last-child { grid-column: 1 / -1; }
   .ft-bottom { flex-direction: column; gap: 4px; }
 }
+
+/* Built-in functions list (ApiList.tsx: docs Explorer card + /elyssa/projects). Owner, 19 Dec 2026: plain, visual, Manrope chips.
+   The coloured dots show the real LED colours (content, not decoration). */
+.api-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.api-row { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; display: grid; gap: 6px; }
+.api-top { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.api-kind { font: 600 12px var(--sans); color: var(--muted); margin-left: 2px; }
+.api-kind.is-fn { color: #4d6600; }
+.api-chip { display: inline-flex; align-items: center; gap: 7px; font: 700 14.5px/1.3 var(--sans); letter-spacing: .005em; color: #000; background: #f5f7ee; border: 1px solid #e3e8d4; border-radius: 6px; padding: 5px 9px; overflow-wrap: anywhere; }
+.api-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
+.api-dot.is-off { background: transparent; box-shadow: inset 0 0 0 1.5px #999; }
+.api-what { margin: 0; font-size: 14.5px; line-height: 1.55; color: #333; }
+.api-used { justify-self: start; font: 700 13px var(--sans); color: #000; border-bottom: 1px solid var(--acid); }
+.api-dark .api-row { background: #0d0d0d; border-color: #2a2a2a; }
+.api-dark .api-kind { color: #8a8a8a; }
+.api-dark .api-kind.is-fn { color: var(--acid); }
+.api-dark .api-chip { background: #1a1a1a; border-color: #333; color: #fff; }
+.api-dark .api-dot { box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+.api-dark .api-what { color: #c9c9c9; }
+.api-dark .api-used { color: var(--acid); border-color: transparent; }
+.api-dark .api-used:hover { border-color: var(--acid); }
+.prj-api-group .api-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .prj-api-group .api-list { grid-template-columns: minmax(0, 1fr); } }
+/* Explorer card: group header, intro, example in Arduino IDE colours */
+.exp-names summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; padding: 12px 0; }
+.exp-names summary::-webkit-details-marker { display: none; }
+.exp-names summary::after { content: ''; width: 9px; height: 9px; border-right: 2px solid #000; border-bottom: 2px solid #000; transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .2s; }
+.exp-names details[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.exp-names summary .exp-sum-title { font: 800 17px var(--sans); letter-spacing: -.01em; color: #000; flex: 1; margin: 0; }
+.exp-names summary .exp-sum-count { font: 600 12.5px var(--sans); color: var(--muted); margin: 0; }
+.exp-group-intro { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.exp-names details[open] { padding-bottom: 14px; }
+.exp-sigs code { font: 700 14px var(--sans); background: #f5f7ee; color: #000; border: 1px solid #e3e8d4; border-radius: 6px; padding: 5px 9px; }
+.exp-example pre.exp-code { margin: 0 0 18px; background: #fff; border: 1px solid #e6eaeb; border-radius: 8px; color: #434f54; padding: 14px 16px; font: 13.5px/1.7 Menlo, Consolas, 'Courier New', monospace; overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { .exp-names summary::after { transition: none; } }
+.exp-card .exp-label { font: 800 15px var(--sans); text-transform: none; letter-spacing: -.01em; color: #000; margin: 0 0 6px; }
+
+/* Docs page, clearer order (owner, 19 Dec 2026): "what are you looking for" cards, sticky section menu,
+   pins together, power numbers folded, disclaimer at the very end. Manrope only for the new parts. */
+.docs-find-q { margin: 40px 0 14px; font: 800 18px var(--sans); letter-spacing: -.01em; }
+.docs-find { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; position: relative; z-index: 1; }
+.docs-find-card { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 44px 18px 18px; border: 1px solid #000; border-radius: 12px; background: #fff; color: #000; text-decoration: none; transition: background .2s, transform .2s; }
+.docs-find-card strong { font: 800 18px var(--sans); letter-spacing: -.01em; }
+.docs-find-card span { font: 500 14px/1.45 var(--sans); color: var(--muted); }
+.docs-find-card b { position: absolute; right: 16px; top: 16px; font: 700 18px var(--sans); transition: transform .2s; }
+.docs-find-card:hover { background: var(--acid); }
+.docs-find-card:hover span { color: #000; }
+.docs-find-card:hover b { transform: translateX(3px); }
+.docs-find-card:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.docs-nav { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.docs-nav-in { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.docs-nav-in::-webkit-scrollbar { display: none; }
+.docs-nav-title { font: 800 14px var(--sans); margin-right: 14px; white-space: nowrap; }
+.docs-nav a { flex: none; display: inline-flex; align-items: center; min-height: 52px; padding: 0 12px; font: 600 14px var(--sans); color: var(--muted); text-decoration: none; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; transition: color .2s, box-shadow .2s; }
+.docs-nav a:hover { color: #000; }
+.docs-nav a[aria-current='true'] { color: #000; box-shadow: inset 0 -3px 0 var(--acid); }
+.docs-page .docs-band { scroll-margin-top: 54px; }
+.docs-band-line { border-top: 1px solid var(--line); }
+.docs-sub { font: 800 22px var(--sans); letter-spacing: -.02em; margin: 56px 0 6px; }
+.docs-sub-first { margin-top: 0; }
+.docs-more { margin-top: 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.docs-more summary { display: flex; align-items: center; gap: 12px; padding: 18px 0; cursor: pointer; list-style: none; font: 800 17px var(--sans); }
+.docs-more summary::-webkit-details-marker { display: none; }
+.docs-more summary span { font: 600 13px var(--sans); color: var(--muted); }
+.docs-more summary::after { content: ''; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+.docs-more[open] summary::after { transform: rotate(-135deg); }
+.docs-more .docs-table-wrap { margin-bottom: 24px; }
+.docs-disclaimer-end { margin-top: 72px; }
+@media (max-width: 900px) { .docs-find { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .docs-find { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .docs-find-card { padding: 14px 40px 14px 14px; }
+  .docs-nav-title { display: none; }
+  .docs-nav a { min-height: 48px; padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .docs-find-card, .docs-find-card b, .docs-more summary::after { transition: none; } }
+/* power rules on a white band (they were made for black) */
+.docs-band:not(.docs-dark) .power-rules { border-top-color: #000; }
+.docs-band:not(.docs-dark) .power-rules li { border-right-color: var(--line); }
+.docs-band:not(.docs-dark) .power-rules small { color: var(--muted); }
+.docs-band:not(.docs-dark) .power-rules span { color: #555; }
+.docs-band:not(.docs-dark) .power-rules li.is-warn span { color: #1a1a1a; }
+@media (max-width: 900px) { .docs-band:not(.docs-dark) .power-rules li { border-bottom-color: var(--line); } }
+/* disclaimer at the end of the page, on white */
+.docs-band:not(.docs-dark) .docs-disclaimer { border-color: var(--line); }
+.docs-band:not(.docs-dark) .docs-disclaimer span { color: #000; font: 800 13px var(--sans); text-transform: none; letter-spacing: 0; }
+.docs-band:not(.docs-dark) .docs-disclaimer p { color: #555; }
+/* source links on the black downloads band */
+.docs-dark .start-links, .docs-dark .start-links a { border-color: #333; }
+.docs-dark .start-links a:hover { color: var(--acid); }
+.docs-dark .docs-sub { color: #fff; }

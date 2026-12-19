@@ -6,6 +6,7 @@ import ScrollReveal from '../../../components/ScrollReveal';
 import JsonLd from '../../../components/JsonLd';
 import { PROJECTS, PROJECTS_PUBLIC } from '../../../lib/projects';
 import { ELYSSA_API, API_COUNT } from '../../../lib/elyssa-api';
+import ApiList from '../../../components/ApiList';
 import { SITE_URL } from '../../../lib/site';
 
 export const metadata: Metadata = {
@@ -83,18 +84,14 @@ export default function ProjectsPage() {
             <div className="prj-api-group" id={g.id} key={g.id}>
               <h3 className="reveal">{g.title}</h3>
               <p className="prj-api-intro reveal">{g.intro}</p>
-              <dl className="prj-fns">
-                {g.items.map((it) => (
-                  <div className="reveal" key={it.sig}>
-                    <dt><code>{it.sig}</code>{it.ret && <span className="prj-ret">→ {it.ret}</span>}</dt>
-                    <dd>{it.what}</dd>
-                    {it.usedIn?.map((s) => {
-                      const pr = projectOf(s);
-                      return pr ? <Link className="prj-used" key={s} href={`/elyssa/projects/${s}`}>Used in project {String(pr.n).padStart(2, '0')}: {pr.title} {pr.em} →</Link> : null;
-                    })}
-                  </div>
-                ))}
-              </dl>
+              <ApiList
+                dark
+                items={g.items}
+                after={(it) => it.usedIn?.map((sl) => {
+                  const pr = projectOf(sl);
+                  return pr ? <Link className="api-used" key={sl} href={`/elyssa/projects/${sl}`}>Used in project {String(pr.n).padStart(2, '0')}: {pr.title} {pr.em} →</Link> : null;
+                })}
+              />
             </div>
           ))}
           <a className="button button-acid reveal" href="https://github.com/moovma/Elyssa-dev-board/blob/main/platform/variants/elyssa/pins_arduino.h" target="_blank" rel="noreferrer">
