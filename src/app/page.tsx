@@ -51,7 +51,7 @@ export default async function MoovmaHome() {
         <div className="section-wrap">
           <p className="eyebrow mv-fade" style={{ ['--d' as string]: '0s' }}>Moovma · Proudly {BRAND.country === 'Tunisia' ? 'Tunisian' : BRAND.country}</p>
           <h1 className="mv-fade" style={{ ['--d' as string]: '.08s' }}>
-            We create the future<br />
+            We create the future{' '}<br />
             of <em>Tunisia</em>, one <HeroWords words={WORDS} /> at a time.
           </h1>
           <p className="hero-intro mv-fade" style={{ ['--d' as string]: '.16s' }}>
