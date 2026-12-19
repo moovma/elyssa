@@ -85,7 +85,7 @@ export default function PreorderPage() {
       <div className="preorder-top-nav">
         <div className="section-wrap po-nav-inner">
           <Link href="/" className="brand" aria-label="Moovma home">
-            <img src={submitted ? '/PNG/Moovma White@2x.png' : '/PNG/Moovma Black@2x.png'} alt="Moovma" />
+            <img src={submitted ? '/PNG/moovma-white-sail.svg' : '/PNG/moovma-black-sail.svg'} alt="Moovma" />
           </Link>
           <Link href="/elyssa" className="text-link">&larr; Overview</Link>
         </div>

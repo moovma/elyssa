@@ -1659,3 +1659,33 @@ img, svg, video, canvas { max-width: 100%; }
 .mobile-nav-link[aria-current='page'] { color: var(--ink); box-shadow: inset 3px 0 0 #ccff00; padding-left: 12px; }
 .mobile-nav-back { color: var(--muted); }
 .main-nav a:focus-visible, .brand:focus-visible, .shop-crumbs a:focus-visible, .mobile-nav-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Footer (owner choice, 19 Dec 2026: options 3 + 5, compact; acid green fading to black, MOOVMA wordmark drawn as a dot grid by FooterWordmark.tsx; Manrope only) */
+.site-footer.ft { padding: 0; text-align: left; font-family: var(--sans); color: #000; background: #000; }
+.ft-green { padding: 48px 0 8px; background: #ccff00; }
+.ft-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 36px; padding-bottom: 28px; }
+.ft-logo { display: inline-block; }
+.ft-logo img { width: 64px; height: auto; display: block; }
+.ft-mission { margin: 14px 0 4px; font: 800 20px/1.15 var(--sans); letter-spacing: -.02em; max-width: 260px; }
+.ft-slogan { margin: 0; font: 700 13px var(--sans); }
+.ft-social { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; }
+.ft-social a { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid #000; border-radius: 9999px; color: #000; transition: background .2s, color .2s; }
+.ft-social a svg { width: 15px; height: 15px; }
+.ft-social a:hover { background: #000; color: var(--acid); }
+.ft-title { margin: 0 0 10px; font: 700 12px var(--sans); letter-spacing: 0; color: rgba(0,0,0,.55); }
+.ft-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ft-col a { display: inline-flex; align-items: center; min-height: 32px; font: 600 14px var(--sans); color: #000; text-decoration: none; overflow-wrap: anywhere; background: linear-gradient(#000,#000) left 80% / 0 1px no-repeat; transition: background-size .25s; }
+.ft-col a:hover { background-size: 100% 1px; }
+.ft a:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.ft-bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid rgba(0,0,0,.25); font: 600 12px var(--sans); color: rgba(0,0,0,.7); }
+.ft-giant-wrap { margin: 0; padding: 0; background: #000; }
+.ft-giant { display: block; width: 100%; }
+@media (max-width: 960px) {
+  .ft-top { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .ft-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .ft-green { padding: 40px 0 8px; }
+  .ft-col:last-child { grid-column: 1 / -1; }
+  .ft-bottom { flex-direction: column; gap: 4px; }
+}
