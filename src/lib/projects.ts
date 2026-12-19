@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Elyssa projects (/projects/<slug>): short lessons that teach the built-in Moovma functions of the Elyssa board
+ * Elyssa projects (/elyssa/projects/<slug>): short lessons that teach the built-in Moovma functions of the Elyssa board
  * package (hello_elyssa, RGB LED, IMU, ...). One entry = one page.
  * Facts come only from the Elyssa repo (pins_arduino.h, variant.cpp, README): never invent behaviour or numbers.
  *

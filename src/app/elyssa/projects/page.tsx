@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Navbar from '../../components/Navbar';
-import Footer from '../../components/Footer';
-import ScrollReveal from '../../components/ScrollReveal';
-import JsonLd from '../../components/JsonLd';
-import { PROJECTS, PROJECTS_PUBLIC } from '../../lib/projects';
-import { ELYSSA_API, API_COUNT } from '../../lib/elyssa-api';
-import { SITE_URL } from '../../lib/site';
+import Navbar from '../../../components/Navbar';
+import Footer from '../../../components/Footer';
+import ScrollReveal from '../../../components/ScrollReveal';
+import JsonLd from '../../../components/JsonLd';
+import { PROJECTS, PROJECTS_PUBLIC } from '../../../lib/projects';
+import { ELYSSA_API, API_COUNT } from '../../../lib/elyssa-api';
+import { SITE_URL } from '../../../lib/site';
 
 export const metadata: Metadata = {
   title: 'Elyssa projects and built-in functions',
   description: `Learn Elyssa step by step, and every built-in Moovma function of the Elyssa board package (${API_COUNT} entries): hello_elyssa(), RGB LED, motion sensor, pin names.`,
-  alternates: { canonical: '/projects' },
+  alternates: { canonical: '/elyssa/projects' },
   robots: PROJECTS_PUBLIC ? undefined : { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
@@ -20,7 +20,7 @@ export default function ProjectsPage() {
     '@context': 'https://schema.org',
     '@type': 'DefinedTermSet',
     name: 'Elyssa built-in functions (Moovma board package for Arduino IDE)',
-    url: `${SITE_URL}/projects#functions`,
+    url: `${SITE_URL}/elyssa/projects#functions`,
     hasDefinedTerm: ELYSSA_API.flatMap((g) =>
       g.items.map((it) => ({ '@type': 'DefinedTerm', name: it.sig, description: `${g.title}: ${it.what}`, termCode: it.sig })),
     ),
@@ -36,7 +36,7 @@ export default function ProjectsPage() {
       <section className="prj-hero prj-index-hero">
         <div className="section-wrap">
           <nav className="shop-crumbs" aria-label="Breadcrumb">
-            <Link href="/elyssa">Elyssa</Link><span>/</span><span>Projects</span>
+            <Link href="/">Moovma</Link><span aria-hidden="true">/</span><Link href="/elyssa">Elyssa</Link><span aria-hidden="true">/</span><span aria-current="page">Projects</span>
           </nav>
           <p className="eyebrow">Learn Elyssa · Built-in functions</p>
           <h1>Build with <em>Elyssa.</em></h1>
@@ -52,7 +52,7 @@ export default function ProjectsPage() {
           <div className="section-label reveal"><span>01</span><span>Projects</span></div>
           <div className="prj-cards">
             {PROJECTS.map((p) => (
-              <Link className="prj-card reveal" href={`/projects/${p.slug}`} key={p.slug}>
+              <Link className="prj-card reveal" href={`/elyssa/projects/${p.slug}`} key={p.slug}>
                 <span className="prj-card-n">Project {String(p.n).padStart(2, '0')}</span>
                 <h2>{p.title} <em>{p.em}.</em></h2>
                 <p>{p.summary}</p>
@@ -90,7 +90,7 @@ export default function ProjectsPage() {
                     <dd>{it.what}</dd>
                     {it.usedIn?.map((s) => {
                       const pr = projectOf(s);
-                      return pr ? <Link className="prj-used" key={s} href={`/projects/${s}`}>Used in project {String(pr.n).padStart(2, '0')}: {pr.title} {pr.em} →</Link> : null;
+                      return pr ? <Link className="prj-used" key={s} href={`/elyssa/projects/${s}`}>Used in project {String(pr.n).padStart(2, '0')}: {pr.title} {pr.em} →</Link> : null;
                     })}
                   </div>
                 ))}

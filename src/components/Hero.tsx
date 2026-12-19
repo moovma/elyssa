@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Gfx from './Gfx';
+import { PROJECTS_PUBLIC } from '../lib/projects-flag';
 
 export default function Hero() {
   return (
@@ -27,14 +28,20 @@ export default function Hero() {
           <Link className="button button-acid" href="/preorder">
             Reserve your Elyssa
           </Link>
-          <a
-            className="button button-dark"
-            href="https://github.com/moovma/Elyssa-dev-board#readme"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Explore the docs <span>↗</span>
-          </a>
+          {PROJECTS_PUBLIC ? (
+            <Link className="button button-dark" href="/elyssa/projects">
+              Start learning <span>→</span>
+            </Link>
+          ) : (
+            <a
+              className="button button-dark"
+              href="https://github.com/moovma/Elyssa-dev-board#readme"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Explore the docs <span>↗</span>
+            </a>
+          )}
           <a className="text-link" href="#inside">
             See what it can do <span>↓</span>
           </a>

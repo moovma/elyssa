@@ -44,7 +44,7 @@ export const PARTS: Part[] = [
     tech: 'Red GPIO 39 (AMBOUBA), green GPIO 38 (LED_BUILTIN), blue GPIO 33. Active high.',
     api: ['rgb'],
     example: 'setLedColor(ELYSSA_RED);   // red\nsetLedRGB(255, 120, 0);    // orange',
-    project: { href: '/projects/ambouba', label: 'Project 01: blink AMBOUBA' },
+    project: { href: '/elyssa/projects/ambouba', label: 'Project 01: blink AMBOUBA' },
   },
   {
     id: 'imu', side: 'front', ...F(271, 466, 46, 40),

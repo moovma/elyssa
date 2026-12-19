@@ -38,7 +38,7 @@ export default function Home() {
               <small>Set up? Next step</small>
               <strong>Your first project: make AMBOUBA, the red LED, <em>blink.</em></strong>
             </div>
-            <Link className="button button-acid" href="/projects/ambouba">Start project 01 <span>→</span></Link>
+            <Link className="button button-acid" href="/elyssa/projects/ambouba">Start project 01 <span>→</span></Link>
           </div>
         </section>
       )}

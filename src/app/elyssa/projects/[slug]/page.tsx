@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import Navbar from '../../../components/Navbar';
-import Footer from '../../../components/Footer';
-import ScrollReveal from '../../../components/ScrollReveal';
-import JsonLd from '../../../components/JsonLd';
-import { CopyCode, YouTube } from '../../../components/ProjectBits';
-import { PROJECTS, PROJECTS_PUBLIC, getProject, hasFlash, sketchSource } from '../../../lib/projects';
-import FlashElyssa from '../../../components/FlashElyssa';
-import CodeTabs from '../../../components/CodeTabs';
-import LiveCode from '../../../components/LiveCode';
-import { highlight } from '../../../lib/highlight';
-import { SITE_URL } from '../../../lib/site';
+import Navbar from '../../../../components/Navbar';
+import Footer from '../../../../components/Footer';
+import ScrollReveal from '../../../../components/ScrollReveal';
+import JsonLd from '../../../../components/JsonLd';
+import { CopyCode, YouTube } from '../../../../components/ProjectBits';
+import { PROJECTS, PROJECTS_PUBLIC, getProject, hasFlash, sketchSource } from '../../../../lib/projects';
+import FlashElyssa from '../../../../components/FlashElyssa';
+import CodeTabs from '../../../../components/CodeTabs';
+import LiveCode from '../../../../components/LiveCode';
+import { highlight } from '../../../../lib/highlight';
+import { SITE_URL } from '../../../../lib/site';
 
 export const dynamicParams = false;
 
@@ -25,7 +25,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return {
     title: `${p.title} ${p.em} · Elyssa project ${String(p.n).padStart(2, '0')}`,
     description: p.summary,
-    alternates: { canonical: `/projects/${p.slug}` },
+    alternates: { canonical: `/elyssa/projects/${p.slug}` },
     // Hidden until the owner launches the projects (see PROJECTS_PUBLIC in src/lib/projects.ts).
     robots: PROJECTS_PUBLIC ? undefined : { index: false, follow: false, googleBot: { index: false, follow: false } },
   };
@@ -57,7 +57,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   const p = getProject(params.slug);
   if (!p) notFound();
   const num = String(p.n).padStart(2, '0');
-  const url = `${SITE_URL}/projects/${p.slug}`;
+  const url = `${SITE_URL}/elyssa/projects/${p.slug}`;
   const name = `${p.title} ${p.em}`;
   const next = PROJECTS.find((x) => x.n === p.n + 1);
   const sketches = p.code.map((c) => ({ ...c, source: sketchSource(c.sketch), flash: hasFlash(c.sketch) }));
@@ -127,7 +127,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <div className="section-wrap prj-hero-grid">
           <div className="prj-hero-copy">
             <nav className="shop-crumbs" aria-label="Breadcrumb">
-              <Link href="/elyssa">Elyssa</Link><span>/</span><Link href="/projects">Projects</Link><span>/</span><span>{num}</span>
+              <Link href="/">Moovma</Link><span aria-hidden="true">/</span><Link href="/elyssa">Elyssa</Link><span aria-hidden="true">/</span><Link href="/elyssa/projects">Projects</Link><span aria-hidden="true">/</span><span aria-current="page">{num}</span>
             </nav>
             <p className="eyebrow">Project {num} · {p.level} · {p.minutes} min</p>
             <h1>{p.title} <em>{p.em}.</em></h1>
@@ -222,7 +222,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
                 <div key={f.sig}><dt><code>{f.sig}</code></dt><dd>{f.what}</dd></div>
               ))}
             </dl>
-            <Link className="text-link reveal" href="/projects#functions">All Elyssa functions →</Link>
+            <Link className="text-link reveal" href="/elyssa/projects#functions">All Elyssa functions →</Link>
           </div>
         </div>
       </section>
@@ -246,8 +246,8 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <div className="section-wrap">
           <h2 className="reveal">{next ? <>Next: {next.title} <em>{next.em}.</em></> : <>More projects <em>soon.</em></>}</h2>
           <div className="prj-actions reveal">
-            {next && <Link className="button button-acid" href={`/projects/${next.slug}`}>Next project <span>→</span></Link>}
-            <Link className="button button-acid" href="/projects">All projects <span>→</span></Link>
+            {next && <Link className="button button-acid" href={`/elyssa/projects/${next.slug}`}>Next project <span>→</span></Link>}
+            <Link className="button button-acid" href="/elyssa/projects">All projects <span>→</span></Link>
             <a className="text-link" href={p.repo} target="_blank" rel="noreferrer">Open source on GitHub ↗</a>
           </div>
         </div>

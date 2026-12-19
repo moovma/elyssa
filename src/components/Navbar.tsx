@@ -2,24 +2,23 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { PROJECTS_PUBLIC } from '../lib/projects-flag';
 
 type Variant = 'elyssa' | 'moovma';
 
 const LINKS: Record<Variant, { href: string; label: string; internal?: boolean }[]> = {
+  // Elyssa's own area: whole sections only (the overview's sections are reached by scrolling it)
   elyssa: [
-    { href: '/elyssa#inside', label: 'Inside' },
-    { href: '/elyssa#anatomy', label: '3D Anatomy' },
-    { href: '/elyssa#compare', label: 'Compare' },
-    { href: '/elyssa#quickstart', label: 'Quick Start' },
-    ...(PROJECTS_PUBLIC ? [{ href: '/projects', label: 'Projects', internal: true }] : []),
-    { href: '/docs', label: 'Tech docs', internal: true },
+    { href: '/elyssa', label: 'Overview', internal: true },
+    { href: '/elyssa#quickstart', label: 'Quick start' },
+    ...(PROJECTS_PUBLIC ? [{ href: '/elyssa/projects', label: 'Projects', internal: true }] : []),
+    { href: '/docs', label: 'Docs', internal: true },
   ],
   moovma: [
     { href: '/#about', label: 'About' },
     { href: '/#services', label: 'Services' },
     { href: '/#products', label: 'Products' },
-    ...(PROJECTS_PUBLIC ? [{ href: '/projects', label: 'Projects', internal: true }] : []),
     { href: '/#work', label: 'Our work' },
     { href: '/#contact', label: 'Contact' },
   ],
@@ -38,6 +37,10 @@ export default function Navbar({ variant = 'elyssa' }: { variant?: Variant }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const links = LINKS[variant];
+  const path = usePathname() ?? '';
+  /** The menu entry of the page you are on (underlined, aria-current). */
+  const isHere = (href: string) =>
+    href === '/elyssa' ? path === '/elyssa' : !href.includes('#') && href !== '/' && path.startsWith(href);
   const close = () => setMobileMenuOpen(false);
 
   // close the menu with Escape or when the screen becomes wide again
@@ -64,13 +67,13 @@ export default function Navbar({ variant = 'elyssa' }: { variant?: Variant }) {
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <Link href="/" className="brand" aria-label="Moovma home">
-        <img src="/PNG/Moovma Black@2x.png" alt="Moovma" />
+        <img src="/PNG/moovma-black-sail.svg" alt="Moovma" width="108" height="100" />
       </Link>
 
-      <nav className="main-nav" aria-label="Main navigation">
+      <nav className="main-nav" aria-label={variant === 'elyssa' ? 'Elyssa' : 'Main navigation'}>
         {links.map((l) =>
           l.internal ? (
-            <Link key={l.href} href={l.href}>{l.label}</Link>
+            <Link key={l.href} href={l.href} aria-current={isHere(l.href) ? 'page' : undefined}>{l.label}</Link>
           ) : (
             <a key={l.href} href={l.href}>{l.label}</a>
           )
@@ -104,12 +107,13 @@ export default function Navbar({ variant = 'elyssa' }: { variant?: Variant }) {
         <div className="mobile-menu-drawer">
           {links.map((l) =>
             l.internal ? (
-              <Link key={l.href} href={l.href} onClick={close} className="mobile-nav-link">{l.label}</Link>
+              <Link key={l.href} href={l.href} onClick={close} className="mobile-nav-link" aria-current={isHere(l.href) ? 'page' : undefined}>{l.label}</Link>
             ) : (
               <a key={l.href} href={l.href} onClick={close} className="mobile-nav-link">{l.label}</a>
             )
           )}
           <Link href="/shop" onClick={close} className="mobile-nav-link">Shop</Link>
+          {variant === 'elyssa' && <Link href="/" onClick={close} className="mobile-nav-link mobile-nav-back">← Moovma home</Link>}
           <div style={{ paddingTop: 8 }}>
             <Link
               href={variant === 'moovma' ? '/elyssa' : '/preorder'}

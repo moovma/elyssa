@@ -86,7 +86,7 @@ export default async function MoovmaHome() {
         <div className="section-wrap mv-start-grid">
           <Link href="/shop" className="mv-start-card"><small>I want a board</small><strong>Get your hands on Elyssa</strong><b>→</b></Link>
           {PROJECTS_PUBLIC ? (
-            <Link href="/projects/ambouba" className="mv-start-card"><small>I want to learn</small><strong>Blink AMBOUBA, your first project</strong><b>→</b></Link>
+            <Link href="/elyssa/projects" className="mv-start-card"><small>I want to learn</small><strong>Elyssa projects, step by step</strong><b>→</b></Link>
           ) : (
             <Link href="/elyssa#quickstart" className="mv-start-card"><small>I want to learn</small><strong>Blink an LED in six steps</strong><b>→</b></Link>
           )}
@@ -177,7 +177,7 @@ export default async function MoovmaHome() {
               <div className="mv-featured-actions">
                 <Link href="/elyssa" className="button button-acid">Discover Elyssa</Link>
                 <Link href="/preorder" className="button button-dark">Reserve yours</Link>
-                {PROJECTS_PUBLIC && <Link href="/projects" className="text-link">Elyssa projects →</Link>}
+                {PROJECTS_PUBLIC && <Link href="/elyssa/projects" className="text-link">Elyssa projects →</Link>}
                 <Link href="/shop" className="text-link">In the shop →</Link>
               </div>
             </div>
