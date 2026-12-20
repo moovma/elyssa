@@ -37,6 +37,8 @@ export default function Motion() {
         prevent: (node) => !!node.closest('canvas, dialog, [role="dialog"], [data-lenis-prevent]'),
       });
       lenis.on('scroll', ScrollTrigger.update);
+      // other parts (the docs explorer) scroll through the same smooth scroller
+      (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
     }
@@ -212,6 +214,7 @@ export default function Motion() {
       bar.remove();
       gsap.ticker.remove(tick);
       lenis?.destroy();
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
       root.classList.remove('motion-on');
     };
   }, []);

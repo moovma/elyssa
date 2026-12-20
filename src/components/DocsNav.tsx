@@ -7,6 +7,7 @@ export const DOCS_SECTIONS = [
   { id: 'explore', label: 'Explore the board' },
   { id: 'pins', label: 'Pins' },
   { id: 'power', label: 'Power' },
+  { id: 'functions', label: 'Code' },
   { id: 'downloads', label: 'Downloads' },
   { id: 'contact', label: 'Questions' },
 ];

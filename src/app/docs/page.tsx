@@ -7,6 +7,11 @@ import PinFinder from '../../components/PinFinder';
 import ElyssaExplorer from '../../components/ElyssaExplorer';
 import Gfx from '../../components/Gfx';
 import DocsNav from '../../components/DocsNav';
+import ApiList from '../../components/ApiList';
+import JsonLd from '../../components/JsonLd';
+import { ELYSSA_API, API_COUNT } from '../../lib/elyssa-api';
+import { PROJECTS } from '../../lib/projects';
+import { SITE_URL } from '../../lib/site';
 import { PROJECTS_PUBLIC } from '../../lib/projects-flag';
 import {
   CONTACT_EMAIL,
@@ -30,16 +35,25 @@ const FIND = [
   { title: 'Meet a part', text: 'Point at the board: chips, LEDs, buttons, connectors', href: '#explore' },
   { title: 'Power it safely', text: 'USB, battery, 3.3 V: the 4 rules and every limit', href: '#power' },
   { title: 'Download files', text: 'Schematic and pin card (PDF), source on GitHub', href: '#downloads' },
-  ...(PROJECTS_PUBLIC
-    ? [{ title: 'Use it in code', text: 'Every built-in function, with short projects', href: '/elyssa/projects#functions' }]
-    : []),
+  { title: 'Use it in code', text: 'Every built-in Elyssa function, in plain words', href: '#functions' },
   { title: 'Ask us', text: 'A question about pins, power or the pre-order', href: '#contact' },
 ];
 
 export default function DocsPage() {
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTermSet',
+    name: 'Elyssa built-in functions (Moovma board package for Arduino IDE)',
+    url: `${SITE_URL}/docs#functions`,
+    hasDefinedTerm: ELYSSA_API.flatMap((g) =>
+      g.items.map((it) => ({ '@type': 'DefinedTerm', name: it.sig, description: `${g.title}: ${it.what}`, termCode: it.sig })),
+    ),
+  };
+  const projectOf = (slug: string) => (PROJECTS_PUBLIC ? PROJECTS.find((p) => p.slug === slug) : undefined);
   return (
     <main className="docs-page">
       <Navbar />
+      <JsonLd data={ld} />
 
       {/* white */}
       <header className="docs-hero section-wrap">
@@ -69,11 +83,11 @@ export default function DocsPage() {
       <DocsNav />
 
       {/* white */}
-      <section className="docs-band exp-band exp-band-light" id="explore">
+      <section className="docs-band docs-dark exp-band exp-dark" id="explore">
         <div className="section-wrap">
           <div className="section-label"><span>01</span><span>Explore the board</span></div>
-          <h2>Point at a part, <em>meet it.</em></h2>
-          <p className="docs-lead">Every part of Elyssa, what it does, and the built-in names and functions you use in your code. No library to install.</p>
+          <h2>Tap a part or a pin, <em>meet it.</em></h2>
+          <p className="docs-lead">Every part and every pin of Elyssa: what it does, if it is safe, and the names you use in your code. No library to install.</p>
           <ElyssaExplorer />
         </div>
       </section>
@@ -84,24 +98,15 @@ export default function DocsPage() {
           <div className="section-label"><span>02</span><span>Pins</span></div>
           <h2>Find a pin, <em>use it safely.</em></h2>
           <p className="docs-lead">
-            Type the name printed next to a pin to see what it does and whether it is safe to use. Below: the whole header, top to bottom.
+            Type the name printed next to a pin to see what it does and whether it is safe to use. The whole header is folded just below.
           </p>
-          <PinFinder />
-        </div>
-      </section>
-
-      <section className="docs-band docs-dark" id="pinout">
-        <div className="section-wrap">
-          <h3 className="docs-sub docs-sub-first">Header J12, top to bottom</h3>
-          <p className="docs-lead docs-lead-tight">
-            Names follow the silkscreen and work in sketches without any <code>#include</code>. IO0 to IO6 are GPIO1 to
-            GPIO7. There is no A7 and no T7.
-          </p>
-          <div className="pinout-layout">
-            <div className="pinout-board">
-              <img src="/elyssa_images/elyssa_top.webp" width={1100} height={2087} loading="lazy" alt="Elyssa board, top view, with header labels" />
-            </div>
-            <div>
+          <details className="docs-more docs-pins-more" id="pinout">
+            <summary>Show all {HEADER_PINS.length} pins <span>Header J12, top to bottom</span></summary>
+            <p className="docs-pins-note">
+              Names follow the silkscreen and work in sketches without any <code>#include</code>. IO0 to IO6 are GPIO1 to
+              GPIO7. There is no A7 and no T7. Tip: tap a pin on the board in Explore the board for everything about it.
+            </p>
+            <div className="docs-pins-box">
               <ol className="pin-chart" aria-label="Header pin list">
                 {HEADER_PINS.map((p) => (
                   <li key={p.n} className={`pin-row pin-${p.kind}`}>
@@ -119,12 +124,14 @@ export default function DocsPage() {
                 <li className="lg-pwm">PWM</li>
               </ul>
             </div>
-          </div>
+          </details>
+
+          <PinFinder />
         </div>
       </section>
 
       {/* white */}
-      <section className="docs-band" id="power">
+      <section className="docs-band docs-band-line" id="power">
         <div className="section-wrap">
           <div className="section-label"><span>03</span><span>Power &amp; safe ranges</span></div>
           <h2>Before you <em>plug in.</em></h2>
@@ -162,10 +169,44 @@ export default function DocsPage() {
         </div>
       </section>
 
-      {/* black */}
-      <section className="docs-band docs-dark" id="downloads">
+      {/* black: every built-in function */}
+      <section className="docs-band docs-dark" id="functions">
         <div className="section-wrap">
-          <div className="section-label"><span>04</span><span>Downloads &amp; source</span></div>
+          <div className="section-label"><span>04</span><span>Code: built-in functions</span></div>
+          <h2>Every Elyssa function, <em>in plain words.</em></h2>
+          <p className="docs-lead">
+            {API_COUNT} names and functions come with the Elyssa board package. Use them in any sketch, no <code>#include</code> needed
+            (the ElyssaIMU library adds more advanced motion features). Open a group to see what is inside.
+          </p>
+          <div className="fn-groups">
+            {ELYSSA_API.map((g, i) => (
+              <details className="fn-group" id={`fn-${g.id}`} key={g.id} open={i === 0}>
+                <summary>
+                  <span className="fn-title">{g.title}</span>
+                  <span className="fn-count">{g.items.length}</span>
+                </summary>
+                <p className="fn-intro">{g.intro}</p>
+                <ApiList
+                  dark
+                  items={g.items}
+                  after={(it) => it.usedIn?.map((sl) => {
+                    const pr = projectOf(sl);
+                    return pr ? <Link className="api-used" key={sl} href={`/elyssa/projects/${sl}`}>Learn it in project {String(pr.n).padStart(2, '0')}: {pr.title} {pr.em} →</Link> : null;
+                  })}
+                />
+              </details>
+            ))}
+          </div>
+          <a className="text-link fn-source" href="https://github.com/moovma/Elyssa-dev-board/blob/main/platform/variants/elyssa/pins_arduino.h" target="_blank" rel="noreferrer">
+            Read the source: pins_arduino.h ↗
+          </a>
+        </div>
+      </section>
+
+      {/* white */}
+      <section className="docs-band docs-band-line" id="downloads">
+        <div className="section-wrap">
+          <div className="section-label"><span>05</span><span>Downloads &amp; source</span></div>
           <h2>Take it <em>with you.</em></h2>
           <div className="docs-dl-grid">
             <a className="docs-dl-card docs-dl-acid" href={SCHEMATIC_PDF} download="elyssa-schematic.pdf">
@@ -194,11 +235,11 @@ export default function DocsPage() {
       </section>
 
       {/* white: contact, then the disclaimer closes the page */}
-      <section className="docs-band" id="contact">
+      <section className="docs-band docs-band-line" id="contact">
         <div className="section-wrap">
           <div className="docs-cta-grid">
             <div>
-              <div className="section-label"><span>05</span><span>Questions &amp; pre-order</span></div>
+              <div className="section-label"><span>06</span><span>Questions &amp; pre-order</span></div>
               <h2>Still have <em>a question?</em></h2>
               <p className="docs-lead">
                 Ask about pins, power or the pre-order. Send the form and we reply by email, or write to{' '}

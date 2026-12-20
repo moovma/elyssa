@@ -1,3 +1,5 @@
+import { HEADER_PINS, type HeaderPin, type PinKind } from './elyssa-docs';
+
 /**
  * Parts of Elyssa for the Explorer (tap a part on the 3D render, see what it does and its built-in names).
  * Touch areas sit on the cut-outs of the studio render (elyssa_images/elyssa-front-cut.webp, elyssa-back-cut.webp).
@@ -26,7 +28,7 @@ export interface Part {
 }
 
 // Boxes (centre x, centre y, width, height) in pixels of each cut-out, measured on a grid:
-// elyssa-front-cut.webp is 450 × 936, elyssa-back-cut.webp is 447 × 933.
+// (old cut-out grid: 450 × 936 front, 447 × 933 back; the Blender renders, 900 px wide, use the same proportions)
 const box = (w: number, h: number) => (x: number, y: number, bw: number, bh: number) => ({
   x: (x / w) * 100,
   y: (y / h) * 100,
@@ -129,10 +131,10 @@ export const PARTS: Part[] = [
   {
     id: 'pins', side: 'front', ...F(429, 493, 26, 800),
     name: 'Pins',
-    plain: 'Connect your own LEDs, buttons, motors and sensors here.',
+    plain: 'Connect your own LEDs, buttons, motors and sensors here. Tap any pin on the board to see what it does.',
     tech: 'IO0–IO6, PWM1–3, SPI, I2C, UART, 3.3 V, Vin and Gnd.',
     api: ['pins'],
-    docs: { href: '/docs#pinout', label: 'Pinout + pin finder' },
+    docs: { href: '/docs#pins', label: 'Pin finder + all pins' },
   },
   {
     id: 'sd', side: 'back', ...B(211, 820, 220, 210),
@@ -148,6 +150,58 @@ export const PARTS: Part[] = [
     plain: 'The same pins, seen from below.',
     tech: 'IO0–IO6, PWM1–3, SPI, I2C, UART, 3.3 V, Vin and Gnd.',
     api: ['pins'],
-    docs: { href: '/docs#pinout', label: 'Pinout + pin finder' },
+    docs: { href: '/docs#pins', label: 'Pin finder + all pins' },
   },
 ];
+
+/* ---------- Header pins on the board pictures (owner, 19 Dec 2026: tap a pin for its data) ---------- */
+
+
+/** Pad centres measured on the cut-outs: pitch ~33.9 px, pins 1–11 then a 3-pitch gap (the RGB LED) and pins 12–22. */
+const padY = (n: number, top: number, bottom: number, pitch: number) => (n <= 11 ? top - (11 - n) * pitch : bottom - (22 - n) * pitch);
+
+export interface PinSpot {
+  pin: HeaderPin;
+  side: 'front' | 'back';
+  /** touch area over the pad and its printed label, % of the cut-out */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** where the pad sits inside the touch area, % of its width */
+  pad: number;
+}
+
+export const PIN_SPOTS: PinSpot[] = HEADER_PINS.flatMap((pin) => [
+  { pin, side: 'front' as const, ...F(407, padY(pin.n, 441, 882, 33.9), 80, 31), pad: 76 },
+  { pin, side: 'back' as const, ...B(42, padY(pin.n, 440, 879, 33.8), 80, 31), pad: 23 },
+]);
+
+export const KIND_LABEL: Record<PinKind, string> = {
+  power: 'Power / ground',
+  gpio: 'Analog · touch · digital',
+  comm: 'UART · SPI · I2C',
+  pwm: 'PWM',
+};
+
+/** Plain words first for each pin (facts from elyssa-docs.ts). */
+export function pinPlain(p: HeaderPin): string {
+  if (p.label === 'Gnd') return 'Ground: the 0 V return for everything you connect.';
+  if (p.label === '+3.3') return '3.3 V out for your sensors and modules, from the 2 A regulator.';
+  if (p.label === 'Vin') return '5 V, wired straight to the USB-C port. Take 5 V out, or power Elyssa here when USB is unplugged.';
+  if (p.kind === 'gpio') return 'A general-purpose pin: read a sensor or a button, light an LED, or sense a touch.';
+  if (p.kind === 'pwm') return 'Sends PWM: dim an LED or set the speed of a motor driver.';
+  if (p.detail.startsWith('UART')) return 'Serial link (UART) to another board or module. Free for you: the Serial Monitor uses USB.';
+  if (p.detail.startsWith('SPI')) return 'Part of the SPI bus: a fast link to screens, sensors and memory chips.';
+  return 'Part of the I2C bus, shared with the Qwiic connector. Pull-ups are already on the board.';
+}
+
+/** A short sketch for the pin, using the names from pins_arduino.h. */
+export function pinExample(p: HeaderPin): string | undefined {
+  if (p.kind === 'gpio') return `pinMode(${p.label}, OUTPUT);\ndigitalWrite(${p.label}, HIGH);  // on\nint v = analogRead(A${p.label.slice(2)});`;
+  if (p.kind === 'pwm') return `analogWrite(${p.label}, 128);  // half`;
+  if (p.label === 'Tx' || p.label === 'Rx') return 'Serial1.begin(115200, SERIAL_8N1, RX, TX);\nSerial1.println("hello");';
+  if (['MISO', 'CLK', 'MOSI', 'CS'].includes(p.label)) return 'SPI.begin(SCK, MISO, MOSI, SS);';
+  if (p.label === 'SDA' || p.label === 'SCL') return 'Wire.begin(SDA, SCL);';
+  return undefined;
+}

@@ -222,7 +222,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
                 <div key={f.sig}><dt><code>{f.sig}</code></dt><dd>{f.what}</dd></div>
               ))}
             </dl>
-            <Link className="text-link reveal" href="/elyssa/projects#functions">All Elyssa functions →</Link>
+            <Link className="text-link reveal" href="/docs#functions">All Elyssa functions (docs) →</Link>
           </div>
         </div>
       </section>

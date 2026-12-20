@@ -1780,3 +1780,185 @@ img, svg, video, canvas { max-width: 100%; }
 .docs-dark .start-links, .docs-dark .start-links a { border-color: #333; }
 .docs-dark .start-links a:hover { color: var(--acid); }
 .docs-dark .docs-sub { color: #fff; }
+/* Docs 04 Code: every built-in function, one folding group each (owner, 19 Dec 2026: all Elyssa facts live in the docs) */
+.fn-groups { border-top: 1px solid #333; }
+.fn-group { border-bottom: 1px solid #333; scroll-margin-top: 70px; }
+.fn-group summary { display: flex; align-items: center; gap: 12px; padding: 20px 0; cursor: pointer; list-style: none; }
+.fn-group summary::-webkit-details-marker { display: none; }
+.fn-title { font: 800 20px var(--sans); letter-spacing: -.02em; color: #fff; }
+.fn-count { font: 700 12px var(--sans); color: #000; background: var(--acid); border-radius: 9999px; min-width: 26px; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; }
+.fn-group summary::after { content: ''; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg); transition: transform .2s; }
+.fn-group[open] summary::after { transform: rotate(-135deg); }
+.fn-group summary:hover .fn-title { color: var(--acid); }
+.fn-intro { color: #9a9a9a; font-size: 14.5px; line-height: 1.6; margin: -6px 0 16px; max-width: 720px; }
+.fn-group .api-list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 24px; }
+.docs-dark .fn-source { display: inline-block; margin-top: 28px; color: #fff; font: 700 15px var(--sans); text-transform: none; letter-spacing: 0; } .docs-dark .fn-source:hover { color: var(--acid); }
+@media (max-width: 760px) { .fn-group .api-list { grid-template-columns: minmax(0, 1fr); } .fn-title { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .fn-group summary::after { transition: none; } }
+.prj-inline-link { font: inherit; font-weight: 700; color: #000; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--acid); text-underline-offset: 3px; } .prj-inline-link:hover { background: var(--acid); }
+
+/* Explorer: every header pin is tappable (owner, 19 Dec 2026), ring in the pin colours of the pin list */
+.exp-pin { --k: var(--pin-teal); position: absolute; z-index: 2; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 6px; }
+.exp-pin-power { --k: var(--pin-gold); }
+.exp-pin-comm { --k: var(--pin-violet); }
+.exp-pin-pwm { --k: var(--pin-magenta); }
+.exp-pin::after { content: ''; position: absolute; left: var(--pad); top: 50%; width: 44%; aspect-ratio: 1; max-width: 22px; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 2px var(--k); opacity: .95; transition: box-shadow .15s, opacity .15s, background .15s; }
+.exp-pin:hover::after { opacity: 1; box-shadow: 0 0 0 2.5px var(--k); }
+.exp-pin.is-on::after { opacity: 1; background: color-mix(in srgb, var(--k) 35%, transparent); box-shadow: 0 0 0 3px var(--k), 0 0 0 5px #fff; }
+.exp-pin:focus-visible { outline: 2px solid #000; outline-offset: 1px; }
+@media (pointer: coarse) { .exp-pin::before { content: ''; position: absolute; inset: 0 -6px; } }
+.exp-pin-legend { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font: 600 12.5px var(--sans); color: #444; }
+.exp-pin-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.exp-pin-legend li::before { content: ''; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--k); }
+.exp-pin-legend .lg-power { --k: var(--pin-gold); }
+.exp-pin-legend .lg-gpio { --k: var(--pin-teal); }
+.exp-pin-legend .lg-comm { --k: var(--pin-violet); }
+.exp-pin-legend .lg-pwm { --k: var(--pin-magenta); }
+/* the pin card */
+.exp-pincard { --k: var(--pin-teal); }
+.exp-pincard.exp-pin-power { --k: var(--pin-gold); }
+.exp-pincard.exp-pin-comm { --k: var(--pin-violet); }
+.exp-pincard.exp-pin-pwm { --k: var(--pin-magenta); }
+.exp-pin-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.exp-pin-top .exp-kicker { margin: 0; }
+.exp-pin-step { display: flex; gap: 6px; }
+.exp-pin-step button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #000; background: #fff; font: 700 16px var(--sans); cursor: pointer; transition: background .15s; }
+.exp-pin-step button:hover:not(:disabled) { background: var(--acid); }
+.exp-pin-step button:disabled { opacity: .3; cursor: default; }
+.exp-pincard h3 { border-left: 6px solid var(--k); padding-left: 14px; }
+.exp-pin-tags { list-style: none; margin: 10px 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.exp-pin-tags li { font: 700 13px var(--sans); padding: 5px 10px; border-radius: 6px; background: #f3f3f3; border: 1px solid #e3e3e3; }
+.exp-pin-tags li.is-kind { background: color-mix(in srgb, var(--k) 14%, #fff); border-color: color-mix(in srgb, var(--k) 45%, #fff); color: color-mix(in srgb, var(--k) 55%, #000); }
+.exp-pin-safety { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; margin: 4px 0 18px; padding: 14px; border-radius: 10px; background: #f7f7f7; border: 1px solid #e6e6e6; }
+.exp-pin-safety.is-caution { background: rgba(230, 169, 59, .1); border-color: rgba(230, 169, 59, .45); }
+.exp-pin-safety p { margin: 0; font-size: 14px; line-height: 1.6; color: #333; }
+.exp-pin-safety .badge { font: 700 12px var(--sans); text-transform: none; letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { .exp-pin::after { transition: none; } }
+/* header list folded under the pin finder, on a black box (the list was made for black) */
+.docs-pins-more { margin-top: 40px; scroll-margin-top: 70px; }
+.docs-pins-note { color: var(--muted); font-size: 14.5px; line-height: 1.7; max-width: 720px; margin: 0 0 16px; }
+.docs-pins-box { background: #000; color: #fff; border-radius: 12px; padding: 8px 18px 18px; margin-bottom: 24px; }
+.docs-pins-box .pin-chart { margin: 0; }
+.docs-pins-box .pin-chart { border-top: 0; } .docs-pins-box .pin-legend { font: 600 12.5px var(--sans); text-transform: none; letter-spacing: 0; color: #bbb; }
+
+/* Explorer: ONE board you can flip (owner, 19 Dec 2026), so the card gets the space */
+.exp { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 56px; }
+.exp-stage { display: block; max-width: 360px; margin: 0 auto; padding: 0; }
+.exp-board { width: 100%; flex: none; }
+.exp-flip3d { position: relative; aspect-ratio: 450 / 936; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.7,.2,1); }
+.exp-flip3d.is-back { transform: rotateY(180deg); }
+.exp-sideface { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+.exp-sideface.is-shown { pointer-events: auto; }
+.exp-sideface-back { transform: rotateY(180deg); }
+.exp-flipbar { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
+.exp-flip-side { font: 800 15px var(--sans); }
+.exp-flipbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 9999px; border: 1px solid #000; background: #fff; color: #000; font: 700 14px var(--sans); cursor: pointer; transition: background .2s; }
+.exp-flipbtn span { font-size: 18px; line-height: 1; transition: transform .5s; }
+.exp-flipbtn:hover { background: var(--acid); }
+.exp-flipbtn:hover span { transform: rotate(180deg); }
+.exp-flipbtn:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.exp-card { min-height: 0; align-self: start; }
+@media (max-width: 899px) {
+  .exp { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .exp-stage { max-width: min(300px, 70vw); }
+}
+@media (prefers-reduced-motion: reduce) { .exp-flip3d, .exp-flipbtn span { transition: none; } }
+
+/* Explore the board on black (owner, 19 Dec 2026: same look as the pin list) */
+.exp-dark .docs-lead { color: #999; }
+.exp-dark .exp-board img { filter: drop-shadow(0 24px 34px rgba(0,0,0,.6)); }
+.exp-dark .exp-chips button { background: transparent; color: #fff; border-color: #333; font: 600 13px var(--sans); text-transform: none; letter-spacing: 0; }
+.exp-dark .exp-chips button:hover { border-color: #fff; }
+.exp-dark .exp-chips button.is-on { background: var(--acid); color: #000; border-color: var(--acid); }
+.exp-dark .exp-card { background: #0d0d0d; border: 1px solid #333; border-left: 3px solid var(--acid); color: #fff; }
+.exp-dark .exp-kicker { color: #999; }
+.exp-dark .exp-card h3 { color: #fff; }
+.exp-dark .exp-tech { color: #999; }
+.exp-dark .exp-names { border-top-color: #333; }
+.exp-dark .exp-names details { border-bottom-color: #333; }
+.exp-dark .exp-card .exp-label, .exp-dark .exp-names summary .exp-sum-title { color: #fff; }
+.exp-dark .exp-names summary .exp-sum-count, .exp-dark .exp-group-intro { color: #999; }
+.exp-dark .exp-names summary::after { border-color: #fff; }
+.exp-dark .exp-sigs code { background: #1a1a1a; border-color: #333; color: #fff; }
+.exp-dark .exp-example pre.exp-code { border-color: #333; }
+.exp-dark .exp-links .text-link { color: #fff; border-bottom-color: #fff; font: 700 14px var(--sans); text-transform: none; letter-spacing: 0; }
+.exp-dark .exp-links .text-link:hover { color: var(--acid); border-bottom-color: var(--acid); }
+.exp-dark .exp-flip-side { color: #fff; }
+.exp-dark .exp-flipbtn { background: transparent; color: #fff; border-color: #fff; }
+.exp-dark .exp-flipbtn:hover { background: var(--acid); color: #000; border-color: var(--acid); }
+.exp-dark .exp-pin-legend { color: #bbb; }
+.exp-dark .exp-hint { color: #777; font: 600 12.5px var(--sans); text-transform: none; letter-spacing: 0; }
+.exp-dark .exp-follow { background: #fff; color: #000; font: 700 12px var(--sans); text-transform: none; letter-spacing: 0; }
+.exp-dark .exp-pin.is-on::after { box-shadow: 0 0 0 3px var(--k), 0 0 0 5px #000; }
+/* pin card on black */
+.exp-dark .exp-pincard h3 { border-left-color: var(--k); }
+.exp-dark .exp-pin-tags li { background: #1a1a1a; border-color: #333; color: #fff; }
+.exp-dark .exp-pin-tags li.is-kind { background: color-mix(in srgb, var(--k) 18%, #0d0d0d); border-color: var(--k); color: #fff; }
+.exp-dark .exp-pin-safety { background: #141414; border-color: #333; }
+.exp-dark .exp-pin-safety.is-caution { background: rgba(230,169,59,.08); border-color: rgba(230,169,59,.5); }
+.exp-dark .exp-pin-safety p { color: #ccc; }
+.exp-dark .exp-pin-safety p b { color: #fff; }
+.exp-dark .badge-safe { color: #6fe0ec; background: rgba(39,182,198,.12); }
+.exp-dark .badge-caution { color: #f2c46d; background: rgba(230,169,59,.12); }
+.exp-dark .badge-reserved { color: #bbb; border-color: #555; }
+.exp-dark .exp-pin-step button { background: transparent; color: #fff; border-color: #fff; }
+.exp-dark .exp-pin-step button:hover:not(:disabled) { background: var(--acid); color: #000; border-color: var(--acid); }
+/* owner, 19 Dec 2026: no circles on the board picture (pins stay tappable, the name shows on hover) */
+.exp-pin::after, .exp-pin:hover::after, .exp-pin.is-on::after, .exp-dark .exp-pin.is-on::after { content: none; }
+/* owner, 19 Dec 2026: names (LED_RED, setLedColor(), ...) in the heading font, DM Serif Display */
+.api-chip, .exp-sigs code, .exp-dark .exp-sigs code { font-family: var(--serif); font-weight: 400; font-size: 17px; letter-spacing: -.01em; line-height: 1.15; padding: 4px 10px 5px; }
+
+/* ---- Explorer card with tabs (owner, 19 Dec 2026: option B "studio panel") ---- */
+.exp-card-head h3 { margin: 4px 0 14px; }
+.exp-card-head .exp-pin-name { padding-left: 14px; border-left: 4px solid var(--k, var(--pin-teal)); }
+.exp-tabs { display: flex; gap: 6px; margin: 0 0 18px; padding: 4px; border: 1px solid #333; border-radius: 9999px; width: max-content; max-width: 100%; }
+.exp-tabs button { font: 600 14px/1 'Manrope', sans-serif; color: #bdbdbd; background: transparent; border: 0; border-radius: 9999px; padding: 11px 18px; min-height: 40px; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+.exp-tabs button:hover { color: #fff; }
+.exp-tabs button.is-on { background: #ccff00; color: #000; }
+.exp-tabs button:focus-visible { outline: 2px solid #ccff00; outline-offset: 2px; }
+.exp-panel { min-height: 220px; }
+.exp-panel > :last-child { margin-bottom: 0; }
+.exp-panel .exp-pin-tags { margin-bottom: 14px; }
+.exp-card .exp-links { margin-top: 20px; padding-top: 18px; border-top: 1px solid #262626; }
+.exp-card .exp-links:empty { display: none; }
+@media (min-width: 900px) {
+  .exp-panel { max-height: 470px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: #444 transparent; }
+}
+@media (max-width: 420px) {
+  .exp-tabs { width: 100%; }
+  .exp-tabs button { flex: 1; padding: 11px 8px; font-size: 13px; }
+}
+
+/* ---- Built-in names "shown in use": a real line of code + one sentence (owner, 19 Dec 2026) ---- */
+.api-use { list-style: none; margin: 0; padding: 0; }
+.api-use-row { padding: 14px 0; border-top: 1px solid #e6e6e6; }
+.api-use-row:first-child { border-top: 0; padding-top: 4px; }
+.api-use-code { margin: 0; display: inline-block; max-width: 100%; overflow-x: auto; background: #fff; border: 1px solid #e6eaeb; border-radius: 6px; color: #434f54; padding: 7px 12px; font: 14px/1.55 Menlo, Consolas, 'Courier New', monospace; white-space: pre; }
+.api-use-code code { font: inherit; background: none; padding: 0; color: inherit; }
+.api-use-what { margin: 8px 0 0; font: 15px/1.55 'Manrope', sans-serif; color: #4a4a4a; }
+.api-dark .api-use-row { border-top-color: #262626; }
+.api-dark .api-use-code { border-color: #333; }
+.api-dark .api-use-what { color: #b5b5b5; }
+.api-use-row .api-used { display: inline-block; margin-top: 8px; }
+@media (max-width: 600px) { .api-use-code { font-size: 13px; } }
+.exp-panel.exp-names, .exp-dark .exp-panel.exp-names { border-top: 0; padding-top: 0; margin-bottom: 0; }
+.exp-panel .exp-group-intro { margin-top: 0; }
+.exp-panel .exp-sigs { margin-bottom: 16px; }
+/* owner, 19 Dec 2026: the card is as tall as its content (no empty space); long tabs still scroll inside on computers */
+.exp-panel { min-height: 0; }
+.exp-side { align-self: start; }
+.docs-pins-more { margin: 8px 0 28px; }
+/* owner, 20 Dec 2026: no white box around the code line, just the coloured code */
+.api-use-code, .api-dark .api-use-code { background: none; border: 0; border-radius: 0; padding: 0; }
+.api-dark .api-use-code { color: #e6e6e6; }
+
+/* owner, 20 Dec 2026: the card slides down beside the part you pick (computers; margin set in ElyssaExplorer.tsx) */
+@media (min-width: 900px) { .exp-card { transition: margin-top .45s cubic-bezier(.3,.7,.2,1); } }
+@media (max-width: 899px) { .exp-card { margin-top: 0 !important; } }
+@media (prefers-reduced-motion: reduce) { .exp-card { transition: none; } }
+/* phones: the part buttons in one swipeable row, so the card sits close under the board */
+@media (max-width: 899px) {
+  .exp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px 14px; padding: 0 20px; scroll-padding: 0 20px; }
+  .exp-chips::-webkit-scrollbar { display: none; }
+  .exp-chips button { flex: none; white-space: nowrap; }
+}
