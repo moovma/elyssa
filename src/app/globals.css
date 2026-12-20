@@ -1996,3 +1996,38 @@ img, svg, video, canvas { max-width: 100%; }
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(0, 0, 0, .12);
   }
 }
+
+/* owner, 20 Dec 2026: no glitch at the end of any page.
+   1) the footer wordmark canvas has its final height from the first paint (it used to start at the canvas default
+      2:1 shape, about twice as tall, then shrink when the logo loaded, so the page end jumped);
+   2) no rubber-band bounce past the top or bottom, which showed the white page under the black footer. */
+.ft-giant { height: calc(min(1500px, 100vw - 48px) * .275); }
+@media (max-width: 599px) { .ft-giant { height: calc((100vw - 16px) * .275); } }
+html { overscroll-behavior-y: none; }
+
+
+/* Project cards, brutalist with an old-magazine halftone (owner, 20 Dec 2026; owner-approved exception to the
+   grayscale rule: blueprint blue #3a3fd4 from the owner's riso reference). The halftone is real: soft dots on a
+   tone gradient, cut sharp by contrast(), so the dots are big where the tone is dark and tiny where it is light;
+   the SVG filter #prj-ink (in the projects page) turns the black into the blue. */
+.prj-card { position: relative; isolation: isolate; overflow: hidden; border: 2px solid #000; border-radius: 0; box-shadow: 6px 6px 0 #000; transition: transform .18s, box-shadow .18s; }
+.prj-card:hover { border-color: #000; }
+.prj-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle, #444 0, #fff 1.5px) 0 0 / 3px 3px,
+    radial-gradient(circle 260px at var(--hx, 100%) var(--hy, 100%), #7c7c7c 0%, #ababab 40%, #fff 100%);
+  background-blend-mode: multiply;
+  filter: contrast(22) url(#prj-ink);
+  /* hidden until you point at the card: then it pops up from the bottom-right corner (owner, 20 Dec 2026) */
+  opacity: 0; clip-path: circle(0% at var(--hx, 100%) var(--hy, 100%));
+  transition: opacity .25s, clip-path .55s cubic-bezier(.2,.8,.2,1); }
+.prj-card:hover::before, .prj-card:focus-visible::before { opacity: 1; clip-path: circle(150% at var(--hx, 100%) var(--hy, 100%)); }
+.prj-card h2, .prj-card p { position: relative; }
+.prj-card-n, .prj-card-meta { position: relative; }
+.prj-card-meta { align-self: flex-start; background: #000; color: #fff; padding: 6px 9px; }
+.prj-card-soon { box-shadow: none; border-style: dashed; }
+.prj-card-soon:hover::before { opacity: .45; }
+@media (hover: hover) and (pointer: fine) {
+  .prj-card:not(.prj-card-soon):hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 #3a3fd4; }
+}
+@media (prefers-reduced-motion: reduce) { .prj-card, .prj-card::before { transition: none; } }

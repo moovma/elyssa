@@ -15,6 +15,12 @@ export const metadata: Metadata = {
 export default function ProjectsPage() {
   return (
     <main className="prj-page">
+      {/* turns the black halftone of the project cards into the blueprint blue #3a3fd4 (white stays white) */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+        <filter id="prj-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="0.773 0 0 0 0.227  0.753 0 0 0 0.247  0.169 0 0 0 0.831  0 0 0 1 0" />
+        </filter>
+      </svg>
       <ScrollReveal />
       <Navbar variant="elyssa" />
 

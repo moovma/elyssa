@@ -94,6 +94,20 @@ export default function Motion() {
     document.addEventListener('pointerdown', onPress);
     cleanups.push(() => document.removeEventListener('pointerdown', onPress));
 
+    // Project cards: the blue halftone follows the mouse (owner, 20 Dec 2026). The card gets --hx/--hy in px,
+    // the CSS centres the dots there.
+    if (finePointer) {
+      const onCard = (e: PointerEvent) => {
+        const el = (e.target as Element).closest<HTMLElement>('.prj-card');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--hx', `${Math.round(e.clientX - r.left)}px`);
+        el.style.setProperty('--hy', `${Math.round(e.clientY - r.top)}px`);
+      };
+      document.addEventListener('pointermove', onCard, { passive: true });
+      cleanups.push(() => document.removeEventListener('pointermove', onCard));
+    }
+
     if (finePointer) {
       const onMove = (e: PointerEvent) => {
         const el = (e.target as Element).closest<HTMLElement>('.button');
@@ -226,6 +240,7 @@ export default function Motion() {
     let ctx: gsap.Context | null = null;
     let offHero = () => {};
     let offFan = () => {};
+    const offDots: (() => void)[] = [];
 
     // Wait one frame so the new page is in the DOM.
     const id = requestAnimationFrame(() => {
@@ -246,9 +261,18 @@ export default function Motion() {
         });
 
         // Bouncy period: the full stop that ends a big heading drops in and bounces.
+        // (an IntersectionObserver, not a ScrollTrigger: a once-trigger that fired during its own setup threw
+        // "reading 'end'" and stopped every animation set up after it, owner bug 20 Dec 2026)
         gsap.utils.toArray<HTMLElement>('main h1, .mv-hero h2, .hero h2').forEach((h) => {
           const dot = bouncyDot(h);
-          if (dot) ScrollTrigger.create({ trigger: h, start: 'top 88%', once: true, onEnter: () => gsap.delayedCall(0.6, () => dot.classList.add('is-in')) });
+          if (!dot) return;
+          const io = new IntersectionObserver((es) => {
+            if (!es.some((e) => e.isIntersecting)) return;
+            io.disconnect();
+            gsap.delayedCall(0.6, () => dot.classList.add('is-in'));
+          }, { rootMargin: '0px 0px -12% 0px' });
+          io.observe(h);
+          offDots.push(() => io.disconnect());
         });
 
         // Photos drift slower than the page (parallax).
@@ -315,6 +339,7 @@ export default function Motion() {
       window.removeEventListener('load', onLoad);
       offHero();
       offFan();
+      offDots.forEach((f) => f());
       ctx?.revert();
       unwrapDots();
     };

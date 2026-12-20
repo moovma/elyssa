@@ -38,12 +38,11 @@ export default function FooterWordmark() {
     const pick = () => CHARS[Math.floor(Math.random() * CHARS.length)];
 
     function layout() {
-      if (!canvas || !ctx || !img.complete || !img.naturalWidth) return;
+      if (!canvas || !ctx) return;
       const w = canvas.clientWidth;
       // nothing to draw while hidden (0 wide), and only a new width needs a new layout: our own height change
       // would otherwise redo it and reshuffle every character (a visible jump at the end of the page)
       if (w < 50 || w === lastW) return;
-      lastW = w;
       cell = w < 600 ? 5 : 7;
       cols = Math.floor(w / cell);
       // the word: almost the full width (24 px from each side, 8 px on phones), at most 1500 px
@@ -54,7 +53,10 @@ export default function FooterWordmark() {
       rows = top + wordRows + bottom;
       const left = Math.floor((cols - wordCols) / 2);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // the final height is set at once, before the logo picture has loaded, so the page end never jumps
       canvas.style.height = `${rows * cell}px`;
+      if (!img.complete || !img.naturalWidth) return;
+      lastW = w;
       canvas.width = Math.round(cols * cell * dpr);
       canvas.height = Math.round(rows * cell * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -137,6 +139,7 @@ export default function FooterWordmark() {
 
     img.onload = layout;
     img.src = SRC;
+    layout();
     const ro = new ResizeObserver(() => layout());
     ro.observe(canvas);
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });

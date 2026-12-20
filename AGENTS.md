@@ -95,6 +95,7 @@ data/preorders.json     LOCAL backup of orders (git-ignored, contains personal d
   One owner-approved exception: in the /elyssa comparison, the big "extra parts" number is green when it is 0
   (acid on Elyssa's black card, #2e8b00 on white) and red #e0301e when it is above 0.
   Built-in functions list (`ApiList.tsx`, docs Explorer card + docs Code section): each name is "shown in use" (owner, 19 Dec 2026): one real line of code in Arduino IDE colours (`src/lib/api-use.ts`, keyed by `sig`, keep it in sync with `elyssa-api.ts`), then one sentence. Short name chips elsewhere (pin card code names) are in DM Serif Display, never black bars with DM Mono.
+  Owner-approved exception (20 Dec 2026): the /elyssa/projects cards are brutalist (2 px black border, hard black shadow) with an old-magazine halftone in blueprint blue #3a3fd4 that pops up in their background on hover (CSS dots + contrast + SVG filter #prj-ink; no pictures on the cards).
   Owner-approved exception (14 Dec 2026): code shown on project pages uses Arduino IDE colours (`src/lib/highlight.ts`, `.ino-*` classes), so it reads like the Arduino IDE.
 - Fonts: **DM Serif Display** (headings, tight letter-spacing −0.04em, italic `<em>` for emphasis),
   **Manrope** (body), **DM Mono** (10–11 px UPPERCASE labels, letter-spacing .07em). Owner exception (20 Dec 2026): the sticky docs section menu (`.docs-nav`) is set in **Outfit**, only there.
