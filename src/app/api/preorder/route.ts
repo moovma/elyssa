@@ -12,7 +12,7 @@ const UNIT_PRICE_DT = 70;
 // Anti-spam (same idea as the contact form): a hidden "website" field people never see, and a minimum time
 // between showing the form and sending it. Bots get a fake success so they do not retry. Nothing is saved
 // and no email goes out for them.
-const MIN_FILL_MS = 3000;
+const MIN_FILL_MS = 1500;
 const clean = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 const isEmail = (s: string) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(s);
 // same choices as PRICE_OPTIONS on the pre-order page
@@ -60,10 +60,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
     }
 
-    // Bots: pretend it worked (a missing start time counts as a bot too)
+    // Bots: pretend it worked (hidden field filled, or no start time at all)
     const startedAt = Number(body.startedAt) || 0;
-    if (clean(body.website, 200) || !startedAt || Date.now() - startedAt < MIN_FILL_MS) {
+    if (clean(body.website, 200) || !startedAt) {
       return NextResponse.json({ success: true, actualPrice: '70 DT', quantity: 1, message: 'Pre-order recorded successfully.' });
+    }
+    // Sent very fast (browser autofill can do it): a real person may be behind it, so never drop it silently.
+    // Ask them to send again; the form keeps everything they typed.
+    if (Date.now() - startedAt < MIN_FILL_MS) {
+      return NextResponse.json({ error: 'That was fast! Please check your details and press the button again.', retry: true }, { status: 429 });
     }
 
     // Lengths are capped so nobody can store huge texts

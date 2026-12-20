@@ -149,6 +149,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className="section-wrap">
           {label('Try it now')}
           <h2 className="reveal">Four steps, <em>no install.</em></h2>
+          <p className="prj-where">The Upload button works in <strong>Chrome</strong> or <strong>Edge</strong> on a computer. On a phone you can read everything, then upload from a computer.</p>
           <ol className="prj-flow">
             <li className="reveal">
               <div className="prj-flow-head"><span className="prj-step-n">1</span><div><h3>{p.steps[0].title}</h3><p>{p.steps[0].text}</p></div></div>

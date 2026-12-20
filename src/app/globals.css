@@ -2031,3 +2031,17 @@ html { overscroll-behavior-y: none; }
   .prj-card:not(.prj-card-soon):hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 #3a3fd4; }
 }
 @media (prefers-reduced-motion: reduce) { .prj-card, .prj-card::before { transition: none; } }
+
+/* ===== 3D board hint readable (owner, 20 Dec 2026: UX review) =====
+   The instruction under the 3D board was 10 px grey uppercase mono, hard to read exactly when people need it.
+   Now Manrope 13 px, light on black, plain sentence. The X / Y / Z axis boxes were decoration with no
+   function (people took them for buttons), so they are removed. */
+.model-hint { font: 500 13px/1.45 var(--sans, 'Manrope', sans-serif); letter-spacing: 0; text-transform: none; color: #d4d4d4; }
+.model-hint span { color: #666; }
+@media (max-width: 900px) { .model-hint { max-width: calc(100% - 32px); } }
+
+/* ===== Where Upload works (owner, 20 Dec 2026: UX review) ===== */
+.prj-where { margin: -6px 0 22px; max-width: 640px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.prj-where strong { color: var(--ink); }
+.flash-link { min-height: 44px; }
+.flash-link-msg { margin: 10px 0 0; word-break: break-all; }

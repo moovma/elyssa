@@ -960,12 +960,7 @@ export default function ThreeViewer({ onReadyChange }: ThreeViewerProps) {
             <div id="board-viewer" ref={containerRef}></div>
 
             <div className="model-hint">
-              Drag to rotate <span>·</span> Click a component
-            </div>
-            <div className="axis-legend">
-              <span className="axis-x">X</span>
-              <span className="axis-y">Y</span>
-              <span className="axis-z">Z</span>
+              Drag to turn the board <span>·</span> Tap a part to see what it does
             </div>
           </div>
 

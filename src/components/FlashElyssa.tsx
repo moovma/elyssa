@@ -38,10 +38,30 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
   const [pct, setPct] = useState(0);
   const [msg, setMsg] = useState('');
   const busy = useRef(false);
+  const [onPhone, setOnPhone] = useState(false);
+  const [linkMsg, setLinkMsg] = useState('');
 
   useEffect(() => {
-    if (!('serial' in navigator)) setPhase('unsupported');
+    // Phones and tablets always get the phone message: iPhone/iPad have no Web Serial at all, and a
+    // phone browser that has it may not reach a board over a USB cable.
+    const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    if (phone || !('serial' in navigator)) {
+      setOnPhone(phone);
+      setPhase('unsupported');
+    }
   }, []);
+
+  /** Phone visitors: send this page to their computer (share sheet, or copy the link). */
+  const sendLink = async () => {
+    const url = window.location.href.split('#')[0];
+    try {
+      if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
+      await navigator.clipboard.writeText(url);
+      setLinkMsg('Link copied. Open it on your computer.');
+    } catch {
+      setLinkMsg(url);
+    }
+  };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const serial = () => (navigator as any).serial;
@@ -277,8 +297,16 @@ export default function FlashElyssa({ sketch, label }: { sketch: string; label: 
   if (phase === 'unsupported') {
     return (
       <div className="flash-box">
-        <p className="flash-title">Upload from the browser</p>
-        <p className="flash-note">Open this page in <strong>Chrome</strong> or <strong>Edge</strong> on a computer to upload with one click. Or copy the code into Arduino IDE.</p>
+        <p className="flash-title">{onPhone ? 'Uploading needs a computer' : 'Your browser cannot upload'}</p>
+        {onPhone ? (
+          <>
+            <p className="flash-note">Phones cannot talk to a USB board from a web page (iPhone and Android browsers block it). Read the lesson here, then open this page on a computer in <strong>Chrome</strong> or <strong>Edge</strong> to upload with one click.</p>
+            <button type="button" className="button flash-link" onClick={sendLink}>Send this page to my computer <span>→</span></button>
+            {linkMsg && <p className="flash-note flash-link-msg">{linkMsg}</p>}
+          </>
+        ) : (
+          <p className="flash-note">Only <strong>Chrome</strong> and <strong>Edge</strong> can talk to a USB board from a web page. Open this page in one of them to upload with one click, or copy the code into Arduino IDE.</p>
+        )}
       </div>
     );
   }
