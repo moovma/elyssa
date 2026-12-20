@@ -28,6 +28,16 @@ function Code({ text }: { text: string }) {
   );
 }
 
+/**
+ * The card takes the colours of the header pin list (owner, 20 Dec 2026): gold = power, violet = talks to
+ * other chips (UART, I2C, SPI, radio), teal = inputs and outputs. A pin uses its own kind.
+ */
+const PART_KIND: Record<string, 'power' | 'gpio' | 'comm' | 'pwm'> = {
+  usb: 'power', charger: 'power', buck: 'power', battery: 'power',
+  antenna: 'comm', qwiic: 'comm', sd: 'comm', imu: 'comm',
+  rgb: 'gpio', leds: 'gpio', boot: 'gpio', rst: 'gpio', mcu: 'gpio', pins: 'gpio', 'pins-back': 'gpio',
+};
+
 /** Until the projects launch, hide AMBOUBA (needs the unreleased board package 1.1.4) and links to hidden pages. */
 const clean = (t: string) => (PROJECTS_PUBLIC ? t : t.replace(' Also AMBOUBA.', '').replace(' (AMBOUBA)', ''));
 
@@ -243,7 +253,7 @@ export default function ElyssaExplorer() {
           ))}
         </div>
 
-        <div className="exp-card" ref={card}>
+        <div className={`exp-card exp-k-${pin ? pin.kind : PART_KIND[part.id] ?? 'gpio'}`} ref={card}>
           <div className="exp-card-head">
             <div className="exp-pin-top">
               <p className="exp-kicker">

@@ -1962,3 +1962,17 @@ img, svg, video, canvas { max-width: 100%; }
   .exp-chips::-webkit-scrollbar { display: none; }
   .exp-chips button { flex: none; white-space: nowrap; }
 }
+
+/* owner, 20 Dec 2026: the part / pin card uses the colours of the header pin list */
+.exp-card { --k: var(--pin-teal); }
+.exp-card.exp-k-power { --k: var(--pin-gold); }
+.exp-card.exp-k-comm { --k: var(--pin-violet); }
+.exp-card.exp-k-pwm { --k: var(--pin-magenta); }
+.exp-dark .exp-card { border-left: 3px solid var(--k); }
+.exp-card .exp-kicker::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--k); margin-right: 8px; vertical-align: 1px; }
+.exp-card .exp-tabs button.is-on { background: var(--k); border-color: var(--k); color: #000; }
+
+/* owner, 20 Dec 2026: the docs section menu is set in Outfit (only there) */
+.docs-nav-title { font: 700 14px 'Outfit', var(--sans); }
+.docs-nav a { font: 500 14.5px 'Outfit', var(--sans); }
+.docs-nav a[aria-current='true'] { font-weight: 600; }

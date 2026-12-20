@@ -97,7 +97,7 @@ data/preorders.json     LOCAL backup of orders (git-ignored, contains personal d
   Built-in functions list (`ApiList.tsx`, docs Explorer card + docs Code section): each name is "shown in use" (owner, 19 Dec 2026): one real line of code in Arduino IDE colours (`src/lib/api-use.ts`, keyed by `sig`, keep it in sync with `elyssa-api.ts`), then one sentence. Short name chips elsewhere (pin card code names) are in DM Serif Display, never black bars with DM Mono.
   Owner-approved exception (14 Dec 2026): code shown on project pages uses Arduino IDE colours (`src/lib/highlight.ts`, `.ino-*` classes), so it reads like the Arduino IDE.
 - Fonts: **DM Serif Display** (headings, tight letter-spacing −0.04em, italic `<em>` for emphasis),
-  **Manrope** (body), **DM Mono** (10–11 px UPPERCASE labels, letter-spacing .07em).
+  **Manrope** (body), **DM Mono** (10–11 px UPPERCASE labels, letter-spacing .07em). Owner exception (20 Dec 2026): the sticky docs section menu (`.docs-nav`) is set in **Outfit**, only there.
 - Layout: full-width bands alternating **white / black**; content width 1180 px; square cards with 1 px lines;
   **pill buttons** (radius 9999px); section labels like `01  WHAT IS MOOVMA`.
 - Motion: subtle (fade/slide-in on scroll, slow spin), always respects `prefers-reduced-motion`.
