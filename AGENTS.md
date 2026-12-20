@@ -4,7 +4,7 @@ Read this file completely before changing anything. It is the single source of t
 works and for the decisions the owner has already made. **Do not re-litigate decisions listed here.**
 
 - Owner / founder: **Bejaoui Hamza** (Moovma). Contact e-mail used on the site: `moovmabh@gmail.com`.
-- Stack: **Next.js 14 (App Router) + TypeScript + plain CSS** (`src/app/globals.css`), deployed on **Vercel**.
+- Stack: **Next.js 15 (App Router, React 19) + TypeScript + plain CSS** (`src/app/globals.css`), deployed on **Vercel**.
 - Database: **Supabase** (table `preorders`). Analytics: **Vercel Web Analytics + Speed Insights**.
 - Live URL: **`https://www.moovma.tn`** (`moovma.tn`, printed as the QR code on the back of Elyssa, and the Vercel address `https://moovma-git-main-moovma.vercel.app` both redirect permanently to www: `redirects()` in `next.config.mjs`). The QR code on the back of Elyssa points to `https://moovma.github.io/elyssa/`: GitHub Pages serves the repo's `docs/` folder, which only holds a redirect page (`index.html` + `404.html`) to `https://www.moovma.tn/elyssa`. Keep it.
 - Sister project: the **Moovma Athir** mobile app lives in a separate folder (`../moovma-athir`). It reuses this
@@ -113,7 +113,7 @@ data/preorders.json     LOCAL backup of orders (git-ignored, contains personal d
   (owner edits this), `balance_due_dt`, `paid_percent`, `payment_status` (auto via trigger), `payment_method`, `paid_at`.
   View `preorders_summary` gives totals. RLS: anon may insert only unpaid/pending rows.
 - The API uses the **service role key** server-side and `insertAdaptive()`: if the table lacks a column the value
-  goes into `notes` instead of failing. Response field `supabaseSaved` tells if the DB write worked.
+  goes into `notes` instead of failing. The API answer carries no internal details (DB errors, email status stay in the Vercel logs). Anti-spam: hidden "website" field + minimum fill time (bots get a fake success, nothing saved); lengths capped, email and phone checked, desired price must be one of the form's choices.
 - `data/preorders.json` is a local backup only; on Vercel it cannot persist (read-only disk). Supabase is the truth.
 - If orders are missing in Supabase: `node scripts/resync-preorders.mjs` (dry run) then `--apply`.
 
@@ -122,7 +122,7 @@ data/preorders.json     LOCAL backup of orders (git-ignored, contains personal d
   boards, total, desired price). Built in `src/lib/preorder-report.ts`, sent by `src/lib/email.ts` (Resend API).
 - **Daily report** at 19:00 UTC = 20:00 Tunis (`vercel.json` cron → `/api/cron/daily-report`): today's orders, all-time
   totals, last 7 days, ages, college ranking, suggested prices, boards per order, payment/order status, all as bars.
-  Manual: `/api/cron/daily-report?key=CRON_SECRET&preview=1` (show only) or `&force=1` (send again).
+  Manual (secret only in the header, never in the link): `curl -H "Authorization: Bearer <CRON_SECRET>" "https://www.moovma.tn/api/cron/daily-report?preview=1"` (show only) or `?force=1` (send again).
 - **Switches** live in Supabase table `email_settings` (one row, script `supabase_email_settings.sql`):
   `notify_each_preorder`, `daily_report`, `send_to` (default moovmabh@gmail.com). No redeploy needed.
 - Env: `RESEND_API_KEY`, `CRON_SECRET` (both in Vercel). Without a verified domain Resend only sends from

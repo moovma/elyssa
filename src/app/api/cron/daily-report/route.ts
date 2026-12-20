@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'crypto';
 import { NextResponse } from 'next/server';
 import { createServerClient, isSupabaseConfigured } from '@/lib/supabase';
 import { getEmailSettings, sendEmail } from '@/lib/email';
@@ -7,18 +8,25 @@ import { buildDailyReport, tunisDay, type PreorderRow } from '@/lib/preorder-rep
  * Daily pre-order report e-mail. Called by Vercel Cron every day (see vercel.json: 19:00 UTC = 20:00 Tunis).
  * Protected by CRON_SECRET: Vercel sends "Authorization: Bearer <CRON_SECRET>" automatically.
  *
- * Manual use (same header, or ?key=<CRON_SECRET>):
+ * Manual use (same header, e.g. curl -H "Authorization: Bearer <CRON_SECRET>"):
  *   /api/cron/daily-report?preview=1   -> shows the e-mail in the browser, sends nothing
  *   /api/cron/daily-report?force=1     -> sends again even if today's report was already sent
  * Switch it off in Supabase: email_settings.daily_report = false.
  */
 export const dynamic = 'force-dynamic';
 
+function sameSecret(a: string, b: string) {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const secret = process.env.CRON_SECRET;
-  const given = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || url.searchParams.get('key');
-  if (!secret || given !== secret) {
+  // The secret is accepted only in the Authorization header (Vercel Cron sends it), never in the link:
+  // a ?key= in a URL ends up in browser history and server logs. Compared in constant time.
+  const given = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
+  if (!secret || !sameSecret(given, secret)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (!isSupabaseConfigured) {

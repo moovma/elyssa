@@ -22,6 +22,19 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Security headers on every page (owner, 20 Dec 2026). Kept compatible with the YouTube videos,
+        // Vercel analytics and the Web Serial upload (serial / usb stay allowed for this site only).
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), serial=(self), usb=(self)' },
+        ],
+      },
+      {
         source: '/elyssa_3d/:path*',
         headers: [
           {

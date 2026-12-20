@@ -9,6 +9,15 @@ import path from 'path';
 // Official price per board in DT (also the default of unit_price_dt in supabase_schema.sql)
 const UNIT_PRICE_DT = 70;
 
+// Anti-spam (same idea as the contact form): a hidden "website" field people never see, and a minimum time
+// between showing the form and sending it. Bots get a fake success so they do not retry. Nothing is saved
+// and no email goes out for them.
+const MIN_FILL_MS = 3000;
+const clean = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
+const isEmail = (s: string) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(s);
+// same choices as PRICE_OPTIONS on the pre-order page
+const PRICES = ['80 DT', '95 DT', '110 DT', '130 DT', '150 DT'];
+
 /**
  * Emails the owner about a new pre-order. Returns a short status code (no secrets, no details)
  * that the API response includes as `ownerEmail`, so a test order shows whether the email went out:
@@ -44,28 +53,54 @@ async function notifyOwner(record: PreorderRow): Promise<string> {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { firstName, familyName, age, email, phone, isStudent, college, offeredPrice } = body;
+    let body: Record<string, unknown>;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
+    }
 
-    // Validate required fields
+    // Bots: pretend it worked (a missing start time counts as a bot too)
+    const startedAt = Number(body.startedAt) || 0;
+    if (clean(body.website, 200) || !startedAt || Date.now() - startedAt < MIN_FILL_MS) {
+      return NextResponse.json({ success: true, actualPrice: '70 DT', quantity: 1, message: 'Pre-order recorded successfully.' });
+    }
+
+    // Lengths are capped so nobody can store huge texts
+    const firstName = clean(body.firstName, 60);
+    const familyName = clean(body.familyName, 60);
+    const email = clean(body.email, 120).toLowerCase();
+    const phone = clean(body.phone, 30);
+    const isStudent = Boolean(body.isStudent);
+    const college = clean(body.college, 120);
+    const offeredPrice = PRICES.includes(String(body.offeredPrice)) ? String(body.offeredPrice) : '80 DT';
+    const ageNum = Math.floor(Number(body.age)) || 0;
+    const age = ageNum >= 5 && ageNum <= 120 ? ageNum : 0;
+
     if (!firstName || !familyName || !email || !phone) {
       return NextResponse.json(
         { error: 'Please provide all required fields (first name, family name, email, phone).' },
         { status: 400 }
       );
     }
+    if (!isEmail(email)) {
+      return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
+    }
+    if (!/^[+0-9 ()\-.]{6,30}$/.test(phone)) {
+      return NextResponse.json({ error: 'Please enter a valid phone number.' }, { status: 400 });
+    }
 
     const newRecord: any = {
-      first_name: String(firstName).trim(),
-      family_name: String(familyName).trim(),
-      age: Number(age) || 0,
-      email: String(email).trim().toLowerCase(),
-      phone: String(phone).trim(),
-      is_student: Boolean(isStudent),
-      college: isStudent ? String(college || '').trim() : '',
+      first_name: firstName,
+      family_name: familyName,
+      age,
+      email,
+      phone,
+      is_student: isStudent,
+      college: isStudent ? college : '',
       quantity: Math.min(10, Math.max(1, Math.floor(Number(body.quantity)) || 1)),
-      offered_price: String(offeredPrice || '80 DT'),
-      offered_price_dt: Number.parseFloat(String(offeredPrice || '80').replace(/[^0-9.]/g, '')) || null, // desired price per board
+      offered_price: offeredPrice,
+      offered_price_dt: Number.parseFloat(offeredPrice.replace(/[^0-9.]/g, '')) || null, // desired price per board
       unit_price_dt: UNIT_PRICE_DT, // official price per board; totals and payment % are computed in Supabase
       actual_price: '70 DT',
       status: 'pending',
@@ -124,20 +159,21 @@ export async function POST(request: Request) {
     // 3. Email the owner so they can call the customer (switch: email_settings.notify_each_preorder in Supabase).
     //    Never blocks or breaks the order: any failure is only logged.
     const ownerEmail = await notifyOwner(supabaseRecord);
+    if (!supabaseSaved || supabaseError || ownerEmail !== 'sent') {
+      console.warn('Pre-order saved with notes:', { supabaseSaved, supabaseError, ownerEmail });
+    }
 
     return NextResponse.json({
       success: true,
       actualPrice: '70 DT',
       quantity: newRecord.quantity,
-      supabaseSaved,
-      supabaseError,
-      ownerEmail,
+      // internal details (database errors, email status) stay in the server logs, not in the answer
       message: 'Pre-order recorded successfully.',
     });
   } catch (err: any) {
     console.error('Pre-order API error:', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to process pre-order.' },
+      { error: 'Failed to process pre-order. Please try again or email us.' },
       { status: 500 }
     );
   }

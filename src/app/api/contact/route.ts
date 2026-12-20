@@ -28,7 +28,8 @@ export async function POST(request: Request) {
 
   // Bots: pretend it worked
   const startedAt = Number(body.startedAt) || 0;
-  if (clean(body.website, 200) || (startedAt && Date.now() - startedAt < MIN_FILL_MS)) {
+  // a missing start time counts as a bot too (it used to skip the time check)
+  if (clean(body.website, 200) || !startedAt || Date.now() - startedAt < MIN_FILL_MS) {
     return NextResponse.json({ sent: true });
   }
 

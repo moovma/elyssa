@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import WarpBackground from '../../components/WarpBackground';
 import Footer from '@/components/Footer';
@@ -12,6 +12,9 @@ const MAX_QTY = 10;
 
 export default function PreorderPage() {
   const [mounted, setMounted]         = useState(false);
+  const [website, setWebsite]         = useState(''); // hidden anti-spam field, people never see it
+  const startedAt                     = useRef(0);    // when the form was shown (bots send at once)
+  useEffect(() => { startedAt.current = Date.now(); }, []);
   const [firstName, setFirstName]     = useState('');
   const [familyName, setFamilyName]   = useState('');
   const [age, setAge]                 = useState('');
@@ -53,7 +56,7 @@ export default function PreorderPage() {
       const res = await fetch('/api/preorder', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ firstName, familyName, age: parseInt(age) || 0, email, phone, isStudent, college, offeredPrice, quantity }),
+        body: JSON.stringify({ firstName, familyName, age: parseInt(age) || 0, email, phone, isStudent, college, offeredPrice, quantity, website, startedAt: startedAt.current }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Submission failed.');
@@ -144,6 +147,11 @@ export default function PreorderPage() {
               {error && <div className="form-error-banner">{error}</div>}
 
               <form onSubmit={handleSubmit} className="po-form">
+                {/* Honeypot: hidden from people and screen readers, bots fill it in */}
+                <label className="contact-hp" aria-hidden="true">
+                  <span>Website</span>
+                  <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                </label>
 
                 {/* Name */}
                 <div className="po-row-two">

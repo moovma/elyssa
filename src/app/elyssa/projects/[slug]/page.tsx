@@ -19,8 +19,11 @@ export function generateStaticParams() {
   return PROJECTS.map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const p = getProject(params.slug);
+// Next.js 15: route params arrive as a Promise
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = getProject((await params).slug);
   if (!p) return {};
   return {
     title: `${p.title} ${p.em} · Elyssa project ${String(p.n).padStart(2, '0')}`,
@@ -53,8 +56,8 @@ function Sketch({ label, source }: { label: string; source: string }) {
   );
 }
 
-export default function ProjectPage({ params }: { params: { slug: string } }) {
-  const p = getProject(params.slug);
+export default async function ProjectPage({ params }: Props) {
+  const p = getProject((await params).slug);
   if (!p) notFound();
   const num = String(p.n).padStart(2, '0');
   const url = `${SITE_URL}/elyssa/projects/${p.slug}`;
