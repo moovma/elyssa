@@ -1976,3 +1976,23 @@ img, svg, video, canvas { max-width: 100%; }
 .docs-nav-title { font: 700 14px 'Outfit', var(--sans); }
 .docs-nav a { font: 500 14.5px 'Outfit', var(--sans); }
 .docs-nav a[aria-current='true'] { font-weight: 600; }
+
+/* owner, 20 Dec 2026: the "What are you looking for?" cards in the Moovma fonts: DM Serif Display titles, Manrope text */
+.docs-find-q { font: 400 28px/1.1 var(--serif); letter-spacing: -.04em; }
+.docs-find-card strong { font: 400 25px/1.05 var(--serif); letter-spacing: -.03em; }
+
+/* owner, 20 Dec 2026: the site's glass effect on the explorer part buttons, card tabs and flip button
+   (computers only, like the rest: frosted acid glass on hover; the click rim flash is in Motion.tsx) */
+@media (hover: hover) and (pointer: fine) {
+  .exp-chips button, .exp-tabs button, .exp-flipbtn, .exp-pin-step button {
+    transition: background-color .35s, border-color .35s, color .35s, box-shadow .35s, backdrop-filter .35s, -webkit-backdrop-filter .35s;
+  }
+  .exp-dark .exp-chips button:hover, .exp-card .exp-tabs button:not(.is-on):hover, .exp-flipbtn:hover, .exp-pin-step button:not(:disabled):hover {
+    background: rgba(204, 255, 0, .72); border-color: rgba(204, 255, 0, .9); color: #000;
+    -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(0, 0, 0, .08), 0 8px 22px rgba(0, 0, 0, .14);
+  }
+  .exp-dark .exp-chips button.is-on, .exp-card .exp-tabs button.is-on {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(0, 0, 0, .12);
+  }
+}

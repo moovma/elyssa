@@ -33,12 +33,17 @@ export default function FooterWordmark() {
     let cols = 0, rows = 0, cell = 7;
     let timer = 0;
     let visible = true;
+    let lastW = 0;
 
     const pick = () => CHARS[Math.floor(Math.random() * CHARS.length)];
 
     function layout() {
       if (!canvas || !ctx || !img.complete || !img.naturalWidth) return;
       const w = canvas.clientWidth;
+      // nothing to draw while hidden (0 wide), and only a new width needs a new layout: our own height change
+      // would otherwise redo it and reshuffle every character (a visible jump at the end of the page)
+      if (w < 50 || w === lastW) return;
+      lastW = w;
       cell = w < 600 ? 5 : 7;
       cols = Math.floor(w / cell);
       // the word: almost the full width (24 px from each side, 8 px on phones), at most 1500 px
@@ -56,7 +61,7 @@ export default function FooterWordmark() {
       const off = document.createElement('canvas');
       off.width = cols; off.height = rows;
       const o = off.getContext('2d');
-      if (!o) return;
+      if (!o || cols < 1 || rows < 1) return;
       o.drawImage(img, left, top, wordCols, wordRows);
       const data = o.getImageData(0, 0, cols, rows).data;
       mask = new Uint8Array(cols * rows);
@@ -68,40 +73,65 @@ export default function FooterWordmark() {
       draw();
     }
 
+    // per-row colours, worked out once per layout
+    let rowBg: string[] = [], rowInk: string[] = [], rowDot: string[] = [];
+
+    function colours() {
+      rowBg = []; rowInk = []; rowDot = [];
+      for (let y = 0; y < rows; y++) {
+        const t = blend[y];
+        rowBg.push(rgb(mix(GREEN, [0, 0, 0], t)));
+        // the word follows the same fade but crosses over quickly where the background turns dark,
+        // so it stays solid black on the light part and solid white on the dark part
+        rowInk.push(rgb(mix([0, 0, 0], [255, 255, 255], ease((t - 0.47) / 0.07))));
+        rowDot.push(rgb(mix([168, 210, 0], [70, 70, 70], t)));
+      }
+    }
+
+    function cellAt(i: number) {
+      if (!ctx) return;
+      const y = Math.floor(i / cols), x = i - y * cols;
+      const cx = x * cell + cell / 2, cy = y * cell + cell / 2;
+      if (mask[i]) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x * cell, y * cell, cell, cell);
+        ctx.clip();
+        ctx.fillStyle = rowBg[y];
+        ctx.fillRect(x * cell, y * cell, cell, cell);
+        ctx.fillStyle = rowInk[y];
+        ctx.fillText(chars[i], cx, cy);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = rowDot[y];
+        ctx.fillRect(cx - 0.6, cy - 0.6, 1.2, 1.2);
+      }
+    }
+
     function draw() {
       if (!ctx || !canvas) return;
+      colours();
       ctx.font = `800 ${Math.round(cell * 1.25)}px Manrope, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (let y = 0; y < rows; y++) {
-        const t = blend[y];
-        ctx.fillStyle = rgb(mix(GREEN, [0, 0, 0], t));
+        ctx.fillStyle = rowBg[y];
         ctx.fillRect(0, y * cell, cols * cell, cell + 0.5);
-        // the word follows the same fade but crosses over quickly where the background turns dark,
-        // so it stays solid black on the light part and solid white on the dark part
-        const inkT = ease((t - 0.47) / 0.07);
-        const ink = rgb(mix([0, 0, 0], [255, 255, 255], inkT));
-        const dot = rgb(mix([168, 210, 0], [70, 70, 70], t));
-        const cy = y * cell + cell / 2;
-        for (let x = 0; x < cols; x++) {
-          const i = y * cols + x;
-          const cx = x * cell + cell / 2;
-          if (mask[i]) {
-            ctx.fillStyle = ink;
-            ctx.fillText(chars[i], cx, cy);
-          } else {
-            ctx.fillStyle = dot;
-            ctx.fillRect(cx - 0.6, cy - 0.6, 1.2, 1.2);
-          }
-        }
       }
+      for (let i = 0; i < cols * rows; i++) cellAt(i);
     }
 
     function tick() {
       if (visible && mask.length) {
+        // only the characters that change are redrawn (redrawing the whole canvas made scrolling stutter
+        // at the end of the page, owner 20 Dec 2026)
         const n = Math.max(1, Math.floor(mask.length * 0.02));
-        for (let k = 0; k < n; k++) chars[Math.floor(Math.random() * chars.length)] = pick();
-        draw();
+        for (let k = 0; k < n; k++) {
+          const i = Math.floor(Math.random() * chars.length);
+          if (!mask[i]) continue;
+          chars[i] = pick();
+          cellAt(i);
+        }
       }
     }
 

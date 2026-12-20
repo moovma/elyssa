@@ -71,7 +71,7 @@ export default function Motion() {
 
     // Glass rim flash: clicking a white or transparent button lights its edge with
     // red, yellow and blue light for a moment (acid buttons are left alone).
-    const GLASS = '.button, .work-filter, .lightbox-btn, .copy-button, .mv-social-row a, .mv-social-ico, .po-pill, .shop-link';
+    const GLASS = '.button, .work-filter, .lightbox-btn, .copy-button, .mv-social-row a, .mv-social-ico, .po-pill, .shop-link, .exp-chips button, .exp-tabs button, .exp-flipbtn, .exp-pin-step button';
     const isClear = (el: HTMLElement) => {
       const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
       if (!m) return true;
