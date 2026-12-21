@@ -23,6 +23,10 @@ export interface LiveRules {
   press?: number[];
   /** Show the last number the sketch prints, with this label (e.g. "now"). */
   printed?: string;
+  /** Sketches with a global `int mode` (the hidden link reports it): modes[n] = lines of mode n, lit while BOOT is up. */
+  modes?: number[][];
+  /** Lines lit for a moment when the mode changes (the "next mode" code). */
+  change?: number[];
 }
 
 export interface Project {
@@ -375,7 +379,7 @@ export const PROJECTS: Project[] = [
       { sig: 'setLedRGB(r, g, b)', what: 'Any brightness from 0 to 255 per colour (project 04). Used for breathing and for the orange of mode 5.' },
       { sig: 'BOOT_BUTTON', what: 'The BOOT button, LOW when pressed (project 05). Here it moves to the next mode.' },
     ],
-    code: [{ label: 'Light quest', intro: 'Five modes in one sketch. BOOT moves to the next one.', sketch: 'light-quest', flashLabel: 'Light quest' }],
+    code: [{ label: 'Light quest', intro: 'Five modes in one sketch. BOOT moves to the next one.', sketch: 'light-quest', flashLabel: 'Light quest', live: { down: [11, 12, 13], change: [24, 25, 26, 27, 28, 29], modes: [[44, 45, 46, 47, 48], [50, 51, 52, 53, 54, 55, 56], [58, 59, 60, 61, 62, 63, 64], [66, 67, 68], [70, 71, 72]] } }],
     codeIntro: 'One sketch, five modes. Comments in English and Tunisian.',
     codeSteps: [
       { title: 'One variable picks the mode', text: 'mode goes from 0 to 4. loop() checks it with if / else if and runs the matching part, from project 01 to 05.' },

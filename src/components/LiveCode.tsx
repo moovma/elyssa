@@ -29,6 +29,8 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
   const [btn, setBtn] = useState(0);
   const [printed, setPrinted] = useState<string | null>(null);
   const [lit, setLit] = useState<number[]>([]);
+  const modeRef = useRef(-1);
+  const [mode, setMode] = useState(-1);
 
   // light up the code lines
   useEffect(() => {
@@ -39,7 +41,25 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
     lit.forEach((ln) => el.querySelector(`.ino-line[data-ln="${ln}"]`)?.classList.add('is-live'));
   }, [lit, phase]);
 
-  const restLines = (b: number) => (b ? rules.down : rules.up) ?? [];
+  // BOOT held: the "down" lines; let go: the running mode's block (light-quest) or the "up" lines
+  const restLines = (b: number) =>
+    (b ? rules.down : rules.modes && modeRef.current >= 0 ? rules.modes[modeRef.current] : rules.up) ?? [];
+
+  const onMode = (m: number) => {
+    if (m === modeRef.current) return;
+    const first = modeRef.current < 0;
+    modeRef.current = m;
+    setMode(m);
+    if (!first && rules.change) {
+      // the "next mode" code runs once, then the new mode's block
+      setLit(rules.change);
+      if (pressTimer.current) clearTimeout(pressTimer.current);
+      pressTimer.current = setTimeout(() => {
+        pressTimer.current = null;
+        setLit(restLines(btnRef.current));
+      }, PRESS_MS);
+    } else if (!pressTimer.current) setLit(restLines(btnRef.current));
+  };
 
   const onButton = (b: number) => {
     const was = btnRef.current;
@@ -68,6 +88,7 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
             setLit(restLines(btnRef.current));
           } else setPhase('other');
         }
+        if (typeof j.mode === 'number') onMode(j.mode);
         if (typeof j.btn === 'number') onButton(j.btn);
       } catch {
         /* half line */
@@ -172,6 +193,7 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
               <span className="live-dot" /> <b>Live</b>
               <span className={`live-chip${btn ? ' is-down' : ''}`}>BOOT {btn ? 'pressed' : 'not pressed'}</span>
               {rules.printed && printed !== null && <span className="live-chip">{rules.printed} = {printed}</span>}
+              {rules.modes && mode >= 0 && <span className="live-chip">Mode {mode + 1}</span>}
               <span className="live-tip">Press BOOT and watch the code.</span>
               <button type="button" className="live-link" onClick={disconnect}>Stop</button>
             </>
