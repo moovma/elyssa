@@ -960,7 +960,7 @@ export default function ThreeViewer({ onReadyChange }: ThreeViewerProps) {
             <div id="board-viewer" ref={containerRef}></div>
 
             <div className="model-hint">
-              Drag to turn the board <span>·</span> Tap a part to see what it does
+              <b className="mh-p">Drag to turn the board</b> <span>·</span> <b className="mh-p">Tap a part to see what it does</b>
             </div>
           </div>
 

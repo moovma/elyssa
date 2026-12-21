@@ -2045,3 +2045,16 @@ html { overscroll-behavior-y: none; }
 .prj-where strong { color: var(--ink); }
 .flash-link { min-height: 44px; }
 .flash-link-msg { margin: 10px 0 0; word-break: break-all; }
+
+/* 3D board never under the hint or the status line on computers (owner, 20 Dec 2026): the canvas stops above
+   the "Drag to turn the board" line and below "3D model ready", like on phones */
+@media (min-width: 901px) {
+  #board-viewer { inset: 48px 0 60px 0; }
+}
+@media (max-width: 900px) {
+  #board-viewer { inset: 40px 10px 66px 10px; } /* room for the hint on two lines */
+}
+@media (max-width: 520px) { .model-hint { text-wrap: balance; } }
+/* each phrase of the 3D hint stays whole: on a narrow screen it wraps between the two phrases */
+.model-hint .mh-p { font-weight: inherit; white-space: nowrap; }
+@media (max-width: 520px) { .model-hint > span { display: none; } .model-hint .mh-p { display: block; } }

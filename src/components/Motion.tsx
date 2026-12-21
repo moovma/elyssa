@@ -34,7 +34,9 @@ export default function Motion() {
         lerp: 0.12,
         anchors: { offset: -80 },
         allowNestedScroll: true,
-        prevent: (node) => !!node.closest('canvas, dialog, [role="dialog"], [data-lenis-prevent]'),
+        // Not canvas: the 3D board has no wheel zoom, and skipping it made scrolling jump from smooth to stepped
+        // (and snap back) whenever the mouse passed over the board (owner, 20 Dec 2026).
+        prevent: (node) => !!node.closest('dialog, [role="dialog"], [data-lenis-prevent]'),
       });
       lenis.on('scroll', ScrollTrigger.update);
       // other parts (the docs explorer) scroll through the same smooth scroller
