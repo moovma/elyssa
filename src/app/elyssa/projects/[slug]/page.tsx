@@ -75,7 +75,8 @@ export default async function ProjectPage({ params }: Props) {
         url,
         proficiencyLevel: p.level,
         timeRequired: `PT${p.minutes}M`,
-        about: { '@type': 'Product', name: 'Elyssa', description: 'The first Tunisian dev board (ESP32-S3), by Moovma', url: `${SITE_URL}/elyssa` },
+        // 'Thing', not 'Product': Google rejects a Product without a price or reviews, and we publish neither (AGENTS.md §10)
+        about: { '@type': 'Thing', name: 'Elyssa', description: 'The first Tunisian dev board (ESP32-S3), by Moovma', url: `${SITE_URL}/elyssa` },
         author: { '@type': 'Organization', name: 'Moovma', url: SITE_URL },
         publisher: { '@type': 'Organization', name: 'Moovma', url: SITE_URL },
       },
