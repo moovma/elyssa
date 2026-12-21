@@ -11,6 +11,31 @@ const CHARS = 'MOVA01#';
 const SRC = '/PNG/moovma-wordmark.svg';
 const RATIO = 105.04 / 717.94;
 const GREEN = [204, 255, 0];
+// Phones and tablets (up to 1024 px): the word is split over two lines, MOO / VMA, same letter size, left
+// aligned, so it reads big while keeping its real proportions (owner, 21 Dec 2026). Computers keep one line.
+const TWO_LINES_MAX = 1024;
+const LINE_GAP = 0.18; // space between the two lines, in line heights
+
+/** The logo drawn once on a plain canvas (cropping an SVG picture directly gives wrong sizes in Chrome),
+ *  and where MOO ends and VMA starts (fractions of its width): the 3rd empty gap between letters. */
+type Split = { raster: HTMLCanvasElement; a: number; b: number };
+function findSplit(img: HTMLImageElement): Split | null {
+  const W = 1436, H = Math.round(W * RATIO);
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  g.drawImage(img, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data;
+  const empty = (x: number) => { for (let y = 0; y < H; y++) if (d[(y * W + x) * 4 + 3] > 20) return false; return true; };
+  const gaps: [number, number][] = [];
+  let start = -1;
+  for (let x = 0; x < W; x++) {
+    if (empty(x)) { if (start < 0) start = x; }
+    else if (start >= 0) { if (start > 0) gaps.push([start, x]); start = -1; }
+  }
+  return gaps.length >= 5 ? { raster: c, a: gaps[2][0] / W, b: gaps[2][1] / W } : null;
+}
 
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -34,6 +59,7 @@ export default function FooterWordmark() {
     let timer = 0;
     let visible = true;
     let lastW = 0;
+    let split: Split | null = null;
 
     const pick = () => CHARS[Math.floor(Math.random() * CHARS.length)];
 
@@ -47,9 +73,16 @@ export default function FooterWordmark() {
       cols = Math.floor(w / cell);
       // the word: almost the full width (24 px from each side, 8 px on phones), at most 1500 px
       const wordCols = Math.floor(Math.min(1500, w - (w < 600 ? 16 : 48)) / cell);
-      const wordRows = Math.round(wordCols * RATIO);
-      const top = Math.round(wordRows * 0.8);     // green above the word
-      const bottom = Math.max(2, Math.round(wordRows * 0.08)); // a thin black strip below the word
+      if (!split && img.complete && img.naturalWidth) split = findSplit(img);
+      const two = w <= TWO_LINES_MAX;
+      // two lines: MOO fills the width (VMA is as wide), so each line is taller than the one-line word
+      const lineRows = Math.round(two ? (wordCols / (split ? split.a : 0.492)) * RATIO : wordCols * RATIO);
+      const gapRows = two ? Math.round(lineRows * LINE_GAP) : 0;
+      const wordRows = two ? lineRows * 2 + gapRows : lineRows;
+      // one line: lots of green above, a thin black strip below. Two lines: a calmer frame, MOO on the green,
+      // VMA on the black with the same room under it as the gap between the lines
+      const top = Math.round(lineRows * (two ? 0.45 : 0.8));
+      const bottom = Math.max(2, Math.round(lineRows * (two ? 0.3 : 0.08)));
       rows = top + wordRows + bottom;
       const left = Math.floor((cols - wordCols) / 2);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -64,13 +97,23 @@ export default function FooterWordmark() {
       off.width = cols; off.height = rows;
       const o = off.getContext('2d');
       if (!o || cols < 1 || rows < 1) return;
-      o.drawImage(img, left, top, wordCols, wordRows);
+      if (two && split) {
+        const src = split.raster, sw = src.width, sh = src.height;
+        const fullCols = wordCols / split.a; // cells for the whole logo width at this size
+        o.drawImage(src, 0, 0, sw * split.a, sh, left, top, wordCols, lineRows);
+        o.drawImage(src, sw * split.b, 0, sw * (1 - split.b), sh, left, top + lineRows + gapRows, Math.round(fullCols * (1 - split.b)), lineRows);
+      } else {
+        o.drawImage(img, left, top, wordCols, wordRows);
+      }
       const data = o.getImageData(0, 0, cols, rows).data;
       mask = new Uint8Array(cols * rows);
       for (let i = 0; i < cols * rows; i++) mask[i] = data[i * 4 + 3] > 110 ? 1 : 0;
       chars = Array.from({ length: cols * rows }, pick);
       // blend per row: 0 = green, 1 = black (the transition runs through the word)
-      const mid = top + wordRows * 0.45, span = wordRows * 1.5;
+      // one line: the fade runs through the word. Two lines: it happens in the gap, so MOO is solid black on green
+      // and VMA solid white on black (owner, 21 Dec 2026: make it appealing)
+      const mid = two ? top + lineRows + gapRows / 2 : top + wordRows * 0.45;
+      const span = two ? lineRows * 1.1 : wordRows * 1.5;
       blend = Array.from({ length: rows }, (_, y) => ease((y + 0.5 - (mid - span / 2)) / span));
       draw();
     }

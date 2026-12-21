@@ -2058,3 +2058,18 @@ html { overscroll-behavior-y: none; }
 /* each phrase of the 3D hint stays whole: on a narrow screen it wraps between the two phrases */
 .model-hint .mh-p { font-weight: inherit; white-space: nowrap; }
 @media (max-width: 520px) { .model-hint > span { display: none; } .model-hint .mh-p { display: block; } }
+
+/* Project card colour by level (owner, 21 Dec 2026): beginner = blueprint blue (as before),
+   intermediate = yellow #ffc400, hard = red #e0301e. Same halftone, other ink (filters in the projects page). */
+.prj-lv-mid::before { filter: contrast(22) url(#prj-ink-mid); }
+.prj-lv-hard::before { filter: contrast(22) url(#prj-ink-hard); }
+@media (hover: hover) and (pointer: fine) {
+  .prj-card.prj-lv-mid:hover { box-shadow: 9px 9px 0 #ffc400; }
+  .prj-card.prj-lv-hard:hover { box-shadow: 9px 9px 0 #e0301e; }
+}
+
+
+/* Footer wordmark on two lines, MOO / VMA, on phones and tablets (owner, 21 Dec 2026; FooterWordmark.tsx):
+   height set up front so the end of the page never jumps (≈ 0.85 × the width of MOO) */
+@media (max-width: 1024px) { .ft-giant { height: calc((100vw - 48px) * .85); } }
+@media (max-width: 599px) { .ft-giant { height: calc((100vw - 16px) * .85); } }
