@@ -27,7 +27,16 @@ export interface LiveRules {
   modes?: number[][];
   /** Lines lit for a moment when the mode changes (the "next mode" code). */
   change?: number[];
+  /** Names shown in the Mode chip, e.g. ["Walk", "Show", "Sleep"]. Default: Mode 1, Mode 2... */
+  modeNames?: string[];
+  /** Inputs other than BOOT (touch, motion): the block is picked from the colour the sketch shows on the LED.
+   *  The colour that matches lights its lines, and its chip says what Elyssa feels. Hides the BOOT chip. */
+  colors?: { color: LedName; lines: number[]; chip: string }[];
+  /** Hint in the live strip. Default: "Press BOOT and watch the code." */
+  tip?: string;
 }
+
+export type LedName = 'off' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white';
 
 export interface Project {
   slug: string;
@@ -357,6 +366,242 @@ export const PROJECTS: Project[] = [
     repo: REPO,
   },
   {
+    slug: 'touch-me',
+    n: 6,
+    title: 'Touch me: a light you',
+    em: 'touch',
+    tag: 'Touch · T0 (IO0)',
+    level: 'Beginner',
+    minutes: 15,
+    summary: 'Turn the IO0 pin into a touch button: touch it with your finger and the LED lights green.',
+    simple:
+      'Some of Elyssa\'s pins can feel your finger, with no button at all. In code, the touch version of IO0 is called T0. touchRead(T0) gives a number, and that number goes up when you touch the pin. The sketch remembers the number at start, then lights the LED when it gets clearly higher.',
+    need: NEED,
+    steps: [
+      { title: 'Plug in Elyssa', text: 'Use a USB-C cable that carries data (some cables only charge). Keep your hands off IO0 while it starts.' },
+      { title: 'Click Upload', text: 'Choose Elyssa in the list. It takes about 20 seconds.' },
+      { title: 'Touch IO0', text: 'Touch the IO0 pin on the header with one finger: the LED turns green. Let go: it turns off.' },
+    ],
+    functions: [
+      { sig: 'T0 … T6', what: 'The touch names of the header pins IO0 to IO6 (GPIO 1 to 7). T8 and T9 are SDA and SCL, T10 is PWM1. There is no T7.' },
+      { sig: 'touchRead(T0)', what: 'Arduino\'s touch reading for one pin. On Elyssa the number goes up when a finger touches the pin.' },
+      { sig: 'setLedColor(color)', what: 'Shows the result in one line (from project 03).' },
+    ],
+    code: [{ label: 'Touch light', intro: 'Green while you touch IO0, off when you let go.', sketch: 'touch-me', flashLabel: 'Touch me', live: { colors: [{ color: 'green', lines: [15, 16], chip: 'Touched' }, { color: 'off', lines: [17, 18], chip: 'Not touched' }], printed: 'touch', tip: 'Touch IO0 and watch the code.' } }],
+    codeIntro: 'One sketch. Comments in English and Tunisian.',
+    codeSteps: [
+      { title: 'Remember the calm number', text: 'In setup(), calm = touchRead(T0) saves the number while nobody touches the pin. Every board and every room gives a different number, so the sketch measures its own.' },
+      { title: 'Read again and again', text: 'loop() reads the pin every 50 ms and prints the number, so you can watch it in the Serial Monitor.' },
+      { title: '20% higher = touched', text: 'calm / 5 is 20% of the calm number. If the new number is higher than calm + 20%, a finger is on the pin, so the LED turns green; else it turns off.' },
+    ],
+    tryThis: [
+      'Another pin: change T0 to T3 (both times) and touch IO3.',
+      'More or less sensitive: change calm / 5 to calm / 10 (more sensitive) or calm / 2 (less).',
+      'Your colour: replace ELYSSA_GREEN with ELYSSA_CYAN.',
+      'Watch the numbers: open the Serial Plotter at 115200 baud and touch the pin.',
+    ],
+    faq: [
+      { q: 'Which pins can feel touch?', a: 'IO0 to IO6 (T0 to T6), SDA and SCL (T8, T9) and PWM1 (T10). There is no T7. Avoid T8 and T9 for touch when you use I2C: they have 4.7 kΩ pull-ups on the board.' },
+      { q: 'It lights up without a touch, or never lights. Why?', a: 'The calm number was measured while something touched the pin, or your board needs another limit. Press RESET with your hands off IO0, or change calm / 5 (see Try this).' },
+      { q: 'Can I touch a wire or a piece of foil instead?', a: 'Yes: connect a jumper wire or a piece of aluminium foil to IO0 and touch that. Press RESET after you connect it, so the calm number is measured with it.' },
+      { q: 'Is it safe to touch the pins?', a: 'Yes, touch the pin with a dry finger: that is how touch works. Never connect anything above 3.3 V to a pin.' },
+      { q: 'Do I need a library?', a: 'No. T0 and setLedColor() come with the Elyssa board package, and touchRead() is part of Arduino for the ESP32.' },
+    ],
+    youtube: TEMP_VIDEO,
+    image: IMAGE,
+    repo: REPO,
+  },
+  {
+    slug: 'motion-numbers',
+    n: 7,
+    title: 'Motion numbers: Elyssa',
+    em: 'feels',
+    tag: 'Motion sensor · reading',
+    level: 'Beginner',
+    minutes: 15,
+    summary: 'Start the motion sensor on Elyssa and watch three numbers change as you tilt and move the board.',
+    simple:
+      'Elyssa has a motion sensor on the board. It feels how the board is pulled and pushed, on three directions called x, y and z. elyssa_imu_begin() starts it, then elyssa_imu_accel_x(), _y() and _z() give one number each. Open the Serial Plotter and you see three lines move when you tilt Elyssa.',
+    need: NEED,
+    steps: [
+      { title: 'Plug in Elyssa', text: 'Use a USB-C cable that carries data (some cables only charge).' },
+      { title: 'Click Upload', text: 'Choose Elyssa in the list. It takes about 20 seconds.' },
+      { title: 'Open the Serial Plotter', text: 'In Arduino IDE, Tools > Serial Plotter at 115200 baud. Tilt Elyssa slowly, then shake it, and watch the lines.' },
+    ],
+    functions: [
+      { sig: 'elyssa_imu_begin()', what: 'Starts the motion sensor. Call it first. It gives false if the sensor does not answer.' },
+      { sig: 'elyssa_imu_accel_x() · _y() · _z()', what: 'Acceleration on one direction, in g. 1 g is the pull of the Earth.' },
+      { sig: 'elyssa_imu_gyro_z()', what: 'How fast Elyssa turns, in degrees per second (Way 2). _x() and _y() work the same way.' },
+      { sig: 'elyssa_imu_temperature()', what: 'Temperature of the sensor, in °C (Way 2).' },
+    ],
+    code: [
+      { label: 'Way 1: tilt', intro: 'x, y and z in g. Tilt and shake Elyssa.', sketch: 'motion-numbers', flashLabel: 'Motion numbers' },
+      { label: 'Way 2: spin and warmth', intro: 'How fast Elyssa turns, and how warm the sensor is.', sketch: 'motion-numbers-spin', flashLabel: 'Spin and warmth' },
+    ],
+    codeIntro: 'Two versions: tilt, or spin and warmth. Comments in English and Tunisian.',
+    codeSteps: [
+      { title: 'Start the sensor', text: 'elyssa_imu_begin() wakes the motion sensor up. If it gives false, the sketch prints a message and stops, so you know something is wrong.' },
+      { title: 'Three numbers', text: 'elyssa_imu_accel_x(), _y() and _z() each give a decimal number (a float). When Elyssa lies still, the direction that points up shows about 1 g (or −1), the others close to 0.' },
+      { title: 'Ready for the plotter', text: 'printf prints x:0.02 y:-0.01 z:1.00 on one line. The Serial Plotter reads the names before the colons and draws one line for each.' },
+      { title: 'Spin and warmth', text: 'In Way 2, elyssa_imu_gyro_z() is 0 when Elyssa is still and grows when you turn it on the table. elyssa_imu_temperature() is the temperature inside the sensor.' },
+    ],
+    tryThis: [
+      'Faster: change delay(100) to delay(20) and shake Elyssa.',
+      'All turning: in Way 2, print elyssa_imu_gyro_x() and elyssa_imu_gyro_y() too.',
+      'A light: add if (z < 0) setLedColor(ELYSSA_RED); else setLedColor(ELYSSA_OFF); and turn Elyssa over.',
+      'Warm it up: hold the board in your hand and watch the temperature in Way 2.',
+    ],
+    faq: [
+      { q: 'It says Motion sensor not found. What do I do?', a: 'Unplug Elyssa, plug it in again and press RESET. If it keeps happening, ask us with the contact form.' },
+      { q: 'What is a g?', a: 'The pull of the Earth. A still board feels 1 g pointing down. A shake gives more, for a moment.' },
+      { q: 'Why is it not the room temperature?', a: 'It is the temperature of the sensor chip on the board, not of the air, so it can be a few degrees different.' },
+      { q: 'Why do the numbers move a little when the board is still?', a: 'Every sensor has a tiny noise. It is normal: look at the big changes, not the last digit.' },
+      { q: 'Do I need a library?', a: 'No. Every elyssa_imu_ function comes with the Elyssa board package: no #include needed.' },
+    ],
+    youtube: TEMP_VIDEO,
+    image: IMAGE,
+    repo: REPO,
+  },
+  {
+    slug: 'which-side',
+    n: 8,
+    title: 'Which side is facing',
+    em: 'up',
+    tag: 'Motion sensor · angles',
+    level: 'Beginner',
+    minutes: 15,
+    summary: 'Elyssa finds which of its six sides faces up and shows a different colour for each one.',
+    simple:
+      'A box has six sides, and so does Elyssa. elyssa_imu_orientation() tells which side faces up: face up, face down, or one of the four edges. The sketch gives each side its own colour, and prints the tilt in degrees.',
+    need: NEED,
+    steps: [
+      { title: 'Plug in Elyssa', text: 'Use a USB-C cable that carries data (some cables only charge).' },
+      { title: 'Click Upload', text: 'Choose Elyssa in the list. It takes about 20 seconds.' },
+      { title: 'Turn it', text: 'Flat on the table: green. Stand it on each edge: blue, yellow, magenta, cyan. Upside down: red (the LED faces the table).' },
+    ],
+    functions: [
+      { sig: 'elyssa_imu_orientation()', what: 'Which side faces up: ELYSSA_FACE_UP (flat, components up), ELYSSA_FACE_DOWN, ELYSSA_X_UP, ELYSSA_X_DOWN, ELYSSA_Y_UP, ELYSSA_Y_DOWN, or ELYSSA_ORIENTATION_UNKNOWN (between two sides).' },
+      { sig: 'elyssa_imu_pitch() · elyssa_imu_roll()', what: 'How much Elyssa leans, in degrees, front to back (pitch) and side to side (roll).' },
+      { sig: 'elyssa_imu_begin()', what: 'Starts the motion sensor (from project 07).' },
+    ],
+    code: [{ label: 'Six sides', intro: 'A colour for each side. Turn Elyssa in your hand.', sketch: 'which-side', flashLabel: 'Which side', live: { colors: [{ color: 'green', lines: [16, 17], chip: 'Face up' }, { color: 'red', lines: [18, 19], chip: 'Face down' }, { color: 'blue', lines: [20, 21], chip: 'X up' }, { color: 'yellow', lines: [22, 23], chip: 'X down' }, { color: 'magenta', lines: [24, 25], chip: 'Y up' }, { color: 'cyan', lines: [26, 27], chip: 'Y down' }, { color: 'off', lines: [28, 29], chip: 'Between two sides' }], tip: 'Turn Elyssa and watch the code.' } }],
+    codeIntro: 'One sketch. Comments in English and Tunisian.',
+    codeSteps: [
+      { title: 'A new type', text: 'ElyssaOrientation side = ... keeps the answer in a variable called side. Its type, ElyssaOrientation, can only hold one of the seven ELYSSA_ side names.' },
+      { title: 'if / else if', text: 'The sketch checks side against each name, one after the other. The first one that matches sets the colour, and the rest is skipped.' },
+      { title: 'Between two sides', text: 'When Elyssa leans halfway, no side is clearly up. That is ELYSSA_ORIENTATION_UNKNOWN, and the last else switches the LED off.' },
+      { title: 'Angles in degrees', text: 'elyssa_imu_pitch() and elyssa_imu_roll() print how much the board leans, so you can see the numbers change before the side changes.' },
+    ],
+    tryThis: [
+      'Your colours: give each side the colour you like.',
+      'Only flat or not: keep the first if and the last else, and remove the rest.',
+      'A spirit level: light green only when pitch and roll are both between -3 and 3.',
+      'Watch the angles: open the Serial Monitor and lean Elyssa slowly.',
+    ],
+    faq: [
+      { q: 'Which edge is X and which is Y?', a: 'They follow the axes of the motion sensor. Stand Elyssa on each edge and read the chip on the live code, or the colour: that is the fastest way to learn them.' },
+      { q: 'Why is the LED off when I hold it at an angle?', a: 'Halfway between two sides, no side is clearly up: elyssa_imu_orientation() gives ELYSSA_ORIENTATION_UNKNOWN and the last else turns the LED off.' },
+      { q: 'I cannot see the red colour.', a: 'Red is face down: the LED faces the table. Lift the board a little and look under it.' },
+      { q: 'Do I need a library?', a: 'No. elyssa_imu_orientation(), the ELYSSA_ side names and setLedColor() come with the Elyssa board package.' },
+    ],
+    youtube: TEMP_VIDEO,
+    image: IMAGE,
+    repo: REPO,
+  },
+  {
+    slug: 'tap-tap',
+    n: 9,
+    title: 'Tap tap: Elyssa',
+    em: 'listens',
+    tag: 'Motion sensor · tap',
+    level: 'Beginner',
+    minutes: 15,
+    summary: 'Tap the board: one tap shows green, a double tap shows blue.',
+    simple:
+      'The motion sensor can feel a small knock, like a tap with your finger. elyssa_imu_enable_tap() turns that on. Then elyssa_imu_tapped() and elyssa_imu_double_tapped() say yes once after each tap or double tap. The sketch shows green for a tap and blue for a double tap.',
+    need: NEED,
+    steps: [
+      { title: 'Plug in Elyssa', text: 'Use a USB-C cable that carries data (some cables only charge).' },
+      { title: 'Click Upload', text: 'Choose Elyssa in the list. It takes about 20 seconds.' },
+      { title: 'Tap it', text: 'Tap the board once with your finger: green. Tap twice quickly: blue.' },
+    ],
+    functions: [
+      { sig: 'elyssa_imu_enable_tap()', what: 'Turns on tap detection. Check for taps often: no long delay() in loop().' },
+      { sig: 'elyssa_imu_tapped() · elyssa_imu_double_tapped()', what: 'True once after a tap or a double tap, then false until the next one.' },
+      { sig: 'elyssa_imu_begin()', what: 'Starts the motion sensor (from project 07).' },
+    ],
+    code: [{ label: 'Tap and double tap', intro: 'One tap: green. Two quick taps: blue.', sketch: 'tap-tap', flashLabel: 'Tap tap', live: { colors: [{ color: 'green', lines: [18, 19, 20], chip: 'Tap' }, { color: 'blue', lines: [15, 16, 17], chip: 'Double tap' }, { color: 'off', lines: [], chip: 'Waiting for a tap' }], tip: 'Tap Elyssa and watch the code.' } }],
+    codeIntro: 'One sketch. Comments in English and Tunisian.',
+    codeSteps: [
+      { title: 'Turn taps on', text: 'elyssa_imu_enable_tap() in setup() asks the motion sensor to watch for knocks.' },
+      { title: 'True only once', text: 'Each tap makes elyssa_imu_tapped() true one time. The next check is false again, so one tap gives one message.' },
+      { title: 'Double tap first', text: 'A double tap starts with a tap, so the sketch checks double_tapped() first. Otherwise every double tap would also look like a tap.' },
+      { title: 'Check often', text: 'delay(2) is very short on purpose: the sketch checks for taps about every 2 milliseconds, so it does not miss one.' },
+    ],
+    tryThis: [
+      'Your colours: change ELYSSA_GREEN and ELYSSA_BLUE.',
+      'Off with a double tap: replace ELYSSA_BLUE with ELYSSA_OFF.',
+      'Count taps: add int taps = 0; at the top, taps = taps + 1; after each tap, and print it.',
+      'Print it: open the Serial Monitor at 115200 baud and watch Tap and Double tap appear.',
+    ],
+    faq: [
+      { q: 'It does not see my taps.', a: 'Tap a bit firmer, on the board itself. And keep delay() short: a long delay can miss a tap.' },
+      { q: 'Can I use taps with the free-fall or motion detection in the same sketch?', a: 'No. Tap needs one setting of the sensor chip and free-fall or motion need another, so use one of them per sketch.' },
+      { q: 'Why is the LED off at the start?', a: 'Nothing has been tapped yet. The colour changes at your first tap and stays until the next one.' },
+      { q: 'Do I need a library?', a: 'No. Every elyssa_imu_ function comes with the Elyssa board package.' },
+    ],
+    youtube: TEMP_VIDEO,
+    image: IMAGE,
+    repo: REPO,
+  },
+  {
+    slug: 'step-counter',
+    n: 10,
+    title: 'Step counter: walk with',
+    em: 'Elyssa',
+    tag: 'Motion sensor · steps',
+    level: 'Beginner',
+    minutes: 15,
+    summary: 'Elyssa counts your steps, blinks green at each one, and starts again from 0 when you press BOOT.',
+    simple:
+      'The motion sensor has a step counter inside. elyssa_imu_start_steps() turns it on, and elyssa_imu_steps() gives the number of steps so far. Hold Elyssa (on a long USB-C cable or a battery) and walk: the LED blinks at each new step. BOOT sets the count back to 0.',
+    need: NEED,
+    steps: [
+      { title: 'Plug in Elyssa', text: 'Use a USB-C cable that carries data (some cables only charge).' },
+      { title: 'Click Upload', text: 'Choose Elyssa in the list. It takes about 20 seconds.' },
+      { title: 'Walk', text: 'Hold Elyssa and walk, or shake it up and down in a steady rhythm. Counting starts after a few steps. Press BOOT to start again.' },
+    ],
+    functions: [
+      { sig: 'elyssa_imu_start_steps()', what: 'Turns on the step counter of the motion sensor.' },
+      { sig: 'elyssa_imu_steps()', what: 'Number of steps counted so far (a whole number from 0 to 65535).' },
+      { sig: 'elyssa_imu_reset_steps()', what: 'Sets the step count back to 0.' },
+      { sig: 'BOOT_BUTTON', what: 'The BOOT button, LOW when pressed (from project 05). Here it starts the count again.' },
+    ],
+    code: [{ label: 'Count my steps', intro: 'A green blink for each step. BOOT goes back to 0.', sketch: 'step-counter', flashLabel: 'Step counter', live: { down: [28, 29, 30, 31, 32, 33, 34], up: [19, 20, 21, 22, 23, 24, 25], printed: 'steps', tip: 'Walk with Elyssa, or press BOOT, and watch the code.' } }],
+    codeIntro: 'One sketch. Comments in English and Tunisian.',
+    codeSteps: [
+      { title: 'Turn it on, start at 0', text: 'In setup(), elyssa_imu_start_steps() turns the counter on and elyssa_imu_reset_steps() starts it from 0.' },
+      { title: 'Only when it changes', text: 'last keeps the number from last time. if (steps != last) is true only when a new step was counted, so each step prints once and blinks once.' },
+      { title: 'uint16_t', text: 'The step count is a uint16_t: a whole number that cannot be negative, from 0 to 65535.' },
+      { title: 'BOOT starts again', text: 'When BOOT reads LOW, the count goes back to 0, last too, and a blue blink says it is a new start.' },
+    ],
+    tryThis: [
+      'A goal: light ELYSSA_WHITE and keep it on when steps reaches 20.',
+      'Every 10 steps: blink only when steps % 10 == 0.',
+      'Count down: print 100 - steps to see how many are left to 100.',
+      'Your colours: change the green blink and the blue start.',
+    ],
+    faq: [
+      { q: 'The first steps are not counted.', a: 'That is normal: counting starts after a few steps in a row. Keep walking.' },
+      { q: 'How do I walk with a board on a cable?', a: 'Use a long USB-C cable, a power bank, or a LiPo battery on the battery connector (Elyssa has a charger built in). Open the Serial Monitor only when it is plugged into the computer.' },
+      { q: 'Can it count while I shake it?', a: 'Yes, if you shake it up and down in a steady rhythm, like steps.' },
+      { q: 'Do I need a library?', a: 'No. Every elyssa_imu_ function and BOOT_BUTTON come with the Elyssa board package.' },
+    ],
+    youtube: TEMP_VIDEO,
+    image: IMAGE,
+    repo: REPO,
+  },
+  {
     slug: 'light-quest',
     n: 11,
     title: 'Light quest: all five in',
@@ -399,6 +644,55 @@ export const PROJECTS: Project[] = [
       { q: 'How do I know which mode I am in?', a: 'Open the Serial Monitor at 115200 baud: Elyssa prints Mode 1 to Mode 5 each time you press BOOT.' },
       { q: 'Why does the LED go off when I change mode?', a: 'wait() calls setLedColor(ELYSSA_OFF) at each change, so the new mode starts from a dark LED and no colour is left over.' },
       { q: 'Do I need a library?', a: 'No. Everything used here comes with the Elyssa board package.' },
+    ],
+    youtube: TEMP_VIDEO,
+    image: IMAGE,
+    repo: REPO,
+  },
+  {
+    slug: 'step-buddy',
+    n: 12,
+    title: 'Step buddy: touch, turn and',
+    em: 'walk',
+    tag: 'Touch & motion · Interactive recap',
+    level: 'Intermediate',
+    minutes: 25,
+    summary: 'One sketch that uses projects 06 to 10 together: it counts steps, shows how close you are to your goal when you touch IO0, and sleeps face down.',
+    simple:
+      'Step buddy counts your steps like project 10. Touch IO0 (project 06) and the LED shows how close you are to 100 steps, from red to green. Turn Elyssa face down (project 08) and it sleeps with the LED off. BOOT starts again from 0. A variable called mode remembers which of the three it is doing.',
+    need: NEED,
+    steps: [
+      { title: 'Plug in Elyssa', text: 'Use a USB-C cable that carries data (some cables only charge). Keep your hands off IO0 while it starts.' },
+      { title: 'Click Upload', text: 'Choose Elyssa in the list. It takes about 20 seconds.' },
+      { title: 'Walk, touch, turn', text: 'Walk: a green blink per step. Touch IO0: red when far from the goal, green when you reach it. Face down: off. BOOT: back to 0.' },
+    ],
+    functions: [
+      { sig: 'T0 · touchRead(T0)', what: 'Touch on IO0, measured against its calm number (project 06).' },
+      { sig: 'elyssa_imu_begin()', what: 'Starts the motion sensor (project 07).' },
+      { sig: 'elyssa_imu_orientation()', what: 'Here only ELYSSA_FACE_DOWN matters: it puts Step buddy to sleep (project 08).' },
+      { sig: 'elyssa_imu_start_steps() · elyssa_imu_steps() · elyssa_imu_reset_steps()', what: 'The step counter (project 10).' },
+      { sig: 'setLedRGB(r, g, b)', what: 'Mixes red and green to show your progress (project 04).' },
+      { sig: 'BOOT_BUTTON', what: 'Starts the count again (project 05).' },
+    ],
+    code: [{ label: 'Step buddy', intro: 'Three modes in one sketch: walk, show, sleep.', sketch: 'step-buddy', flashLabel: 'Step buddy', live: { modes: [[30, 31, 32, 33, 34, 35, 36, 37], [38, 39, 40], [41, 42]], modeNames: ['Walk', 'Show my goal', 'Sleep'], down: [45, 46, 47, 48], printed: 'steps', tip: 'Walk, touch IO0, turn Elyssa over, and watch the code.' } }],
+    codeIntro: 'One sketch, three modes. Comments in English and Tunisian.',
+    codeSteps: [
+      { title: 'A constant for the goal', text: 'const int GOAL = 100 is a number that never changes while the sketch runs. Change it once at the top and the whole sketch follows.' },
+      { title: 'Pick the mode first', text: 'At the start of loop(), the sketch decides: face down = 2 (sleep), else IO0 touched = 1 (show), else 0 (walk). Face down is checked first, so it always wins.' },
+      { title: 'One block per mode', text: 'if (mode == 0) ... else if (mode == 1) ... else ... runs only the block of the current mode, like project 11 did with BOOT.' },
+      { title: 'From red to green', text: 'done goes from 0 to 255 as steps go from 0 to GOAL. setLedRGB(255 - done, done, 0) is full red at 0 steps, yellow halfway and full green at the goal. min() stops it at the goal.' },
+      { title: 'BOOT in every mode', text: 'The BOOT check sits after the three blocks, so it works whatever the mode is.' },
+    ],
+    tryThis: [
+      'A bigger goal: change GOAL to 1000.',
+      'Blue sleep: in mode 2, use setLedColor(ELYSSA_BLUE) for a moment before going dark.',
+      'Sleep on another side: change ELYSSA_FACE_DOWN to ELYSSA_X_UP and stand Elyssa on its edge.',
+      'Your colours: make the goal colour white with setLedRGB(255, 255, 255) when steps reaches GOAL.',
+    ],
+    faq: [
+      { q: 'Touching IO0 does nothing.', a: 'The calm number was measured while you touched IO0. Press RESET with your hands off the pin.' },
+      { q: 'Why does it stop blinking when I touch IO0?', a: 'Touching switches to mode 1, which shows the goal colour instead of blinking. The steps are still counted by the sensor.' },
+      { q: 'Do I need a library?', a: 'No. Everything used here comes with the Elyssa board package, and touchRead() is part of Arduino for the ESP32.' },
     ],
     youtube: TEMP_VIDEO,
     image: IMAGE,

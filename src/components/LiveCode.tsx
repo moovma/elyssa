@@ -31,6 +31,8 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
   const [lit, setLit] = useState<number[]>([]);
   const modeRef = useRef(-1);
   const [mode, setMode] = useState(-1);
+  const ledRef = useRef('off');
+  const [led, setLed] = useState('off');
 
   // light up the code lines
   useEffect(() => {
@@ -43,7 +45,23 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
 
   // BOOT held: the "down" lines; let go: the running mode's block (light-quest) or the "up" lines
   const restLines = (b: number) =>
-    (b ? rules.down : rules.modes && modeRef.current >= 0 ? rules.modes[modeRef.current] : rules.up) ?? [];
+    (b && rules.down
+      ? rules.down
+      : rules.colors
+        ? rules.colors.find((c) => c.color === ledRef.current)?.lines
+        : rules.modes && modeRef.current >= 0
+          ? rules.modes[modeRef.current]
+          : b ? rules.down : rules.up) ?? [];
+
+  // touch / motion projects: the LED colour tells which block ran (each channel on or off)
+  const onLed = (r: number, g: number, b: number) => {
+    const names = ['off', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
+    const name = names[(r > 0 ? 1 : 0) | (g > 0 ? 2 : 0) | (b > 0 ? 4 : 0)];
+    if (name === ledRef.current) return;
+    ledRef.current = name;
+    setLed(name);
+    if (!pressTimer.current) setLit(restLines(btnRef.current));
+  };
 
   const onMode = (m: number) => {
     if (m === modeRef.current) return;
@@ -89,6 +107,7 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
           } else setPhase('other');
         }
         if (typeof j.mode === 'number') onMode(j.mode);
+        if (rules.colors && typeof j.r === 'number') onLed(j.r, j.g, j.b);
         if (typeof j.btn === 'number') onButton(j.btn);
       } catch {
         /* half line */
@@ -191,10 +210,14 @@ export default function LiveCode({ sketch, rules, children }: { sketch: string; 
           {phase === 'live' ? (
             <>
               <span className="live-dot" /> <b>Live</b>
-              <span className={`live-chip${btn ? ' is-down' : ''}`}>BOOT {btn ? 'pressed' : 'not pressed'}</span>
+              {rules.colors ? (
+                <span className="live-chip">{rules.colors.find((c) => c.color === led)?.chip ?? 'Waiting'}</span>
+              ) : (
+                <span className={`live-chip${btn ? ' is-down' : ''}`}>BOOT {btn ? 'pressed' : 'not pressed'}</span>
+              )}
               {rules.printed && printed !== null && <span className="live-chip">{rules.printed} = {printed}</span>}
-              {rules.modes && mode >= 0 && <span className="live-chip">Mode {mode + 1}</span>}
-              <span className="live-tip">Press BOOT and watch the code.</span>
+              {rules.modes && mode >= 0 && <span className="live-chip">{rules.modeNames?.[mode] ?? `Mode ${mode + 1}`}</span>}
+              <span className="live-tip">{rules.tip ?? 'Press BOOT and watch the code.'}</span>
               <button type="button" className="live-link" onClick={disconnect}>Stop</button>
             </>
           ) : phase === 'other' ? (

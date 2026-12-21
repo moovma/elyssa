@@ -29,7 +29,13 @@
 - [Project 03, Rainbow](https://www.moovma.tn/elyssa/projects/rainbow): setLedColor() and the 8 ELYSSA_ colour names
 - [Project 04, Any colour](https://www.moovma.tn/elyssa/projects/any-colour): setLedRGB(r, g, b), fades and colour mixing with PWM
 - [Project 05, Press me](https://www.moovma.tn/elyssa/projects/press-me): the BOOT button as an input (BOOT_BUTTON, LOW when pressed)
+- [Project 06, Touch me](https://www.moovma.tn/elyssa/projects/touch-me): IO0 as a touch button with touchRead(T0) (touch pins T0 to T6 = IO0 to IO6, T8/T9 = SDA/SCL, T10 = PWM1, no T7)
+- [Project 07, Motion numbers](https://www.moovma.tn/elyssa/projects/motion-numbers): elyssa_imu_begin(), acceleration x/y/z in g, gyro and sensor temperature in the Serial Plotter
+- [Project 08, Which side is up?](https://www.moovma.tn/elyssa/projects/which-side): elyssa_imu_orientation() with a colour for each side, pitch and roll in degrees
+- [Project 09, Tap tap](https://www.moovma.tn/elyssa/projects/tap-tap): elyssa_imu_enable_tap(), tap and double tap
+- [Project 10, Step counter](https://www.moovma.tn/elyssa/projects/step-counter): elyssa_imu_start_steps(), elyssa_imu_steps(), BOOT resets the count
 - [Project 11, Light quest](https://www.moovma.tn/elyssa/projects/light-quest): recap of projects 01 to 05 in one sketch, BOOT switches between five modes
+- [Project 12, Step buddy](https://www.moovma.tn/elyssa/projects/step-buddy): recap of projects 06 to 10: steps, touch on IO0 shows progress to a goal, face down sleeps
 - [Shop](https://www.moovma.tn/shop) and [Pre-order](https://www.moovma.tn/preorder)
 - [GitHub repository](https://github.com/moovma/Elyssa-dev-board): board package, examples, pin definitions, known issues
 
