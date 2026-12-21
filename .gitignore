@@ -33,3 +33,6 @@ Thumbs.db
 
 # Arduino build output (the web uploader uses public/flash, built by npm run firmware)
 firmware/*/build/
+
+# Mystery projects: the solution stays private (the repo is public); only public/flash/<name>/ is committed
+firmware/mystery-*/

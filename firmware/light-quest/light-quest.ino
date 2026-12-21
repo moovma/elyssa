@@ -1,10 +1,12 @@
-// Light quest: projects 01 to 05 in one sketch
-// Light quest: el projets 01 hatta 05 fi sketch wa7ed
+// Light quest: projects 01 to 10 in one sketch
+// Light quest: el projets 01 hatta 10 fi sketch wa7ed
 // Press BOOT to go to the next mode · odhghot BOOT bech temchi lel mode eli ba3dou
 // Light & button 11 · moovma.tn
 
 int mode = 0;          // which mode is running · ama mode ye5dem tawa
-const int MODES = 5;   // AMBOUBA, three lights, rainbow, breathing, your colour
+const int MODES = 6;   // AMBOUBA, three lights, rainbow, breathing, your colour, touch
+int calm0;             // IO0, hands off · IO0 bla mess
+int calm3;             // IO3, hands off · IO3 bla mess
 
 // true once per press of BOOT · true mara wa7da f kol dhaghta
 bool pressed() {
@@ -37,6 +39,8 @@ void setup() {
   hello_elyssa();                      // hello in Serial Monitor · ahla
   pinMode(BOOT_BUTTON, INPUT_PULLUP);  // project 05
   setLedColor(ELYSSA_OFF);             // sets the 3 LED pins up · y7adher el 3 pins
+  calm0 = touchRead(T0);               // project 06: measure IO0 · qis IO0
+  calm3 = touchRead(T3);               // project 08: measure IO3 · qis IO3
   Serial.println("Mode 1");
 }
 
@@ -67,8 +71,17 @@ void loop() {
     for (int b = 0; b <= 255; b += 5) { setLedRGB(b, 0, b / 3); if (wait(20)) return; }
     for (int b = 255; b >= 0; b -= 5) { setLedRGB(b, 0, b / 3); if (wait(20)) return; }
 
-  } else {                              // mode 5: your own colour (project 04)
+  } else if (mode == 4) {               // mode 5: your own colour (project 04)
     setLedRGB(255, 80, 0);              // orange · bortgali
     wait(100);
+
+  } else {                              // mode 6: touch (projects 06 to 10)
+    bool a = touchRead(T0) > calm0 + calm0 / 5;  // IO0 touched? · IO0 mmessous?
+    bool b = touchRead(T3) > calm3 + calm3 / 5;  // IO3 touched? · IO3 mmessous?
+    if (a && b) setLedColor(ELYSSA_WHITE);       // both · ezzouz
+    else if (a) setLedColor(ELYSSA_CYAN);        // only IO0 · ken IO0
+    else if (b) setLedColor(ELYSSA_MAGENTA);     // only IO3 · ken IO3
+    else setLedColor(ELYSSA_OFF);                // none · 7atta wa7ed
+    wait(50);
   }
 }

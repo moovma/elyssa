@@ -64,8 +64,8 @@ export default function ProjectsPage() {
             ))}
             <div className="prj-card prj-card-soon reveal">
               <span className="prj-card-n">Coming next</span>
-              <h2>Falls, moves and <em>sleep.</em></h2>
-              <p>Feel a fall, catch a move, wake Elyssa from deep sleep.</p>
+              <h2>Print, analog and <em>PWM.</em></h2>
+              <p>The next block: talk to your computer, read a voltage, dim a light.</p>
             </div>
           </div>
         </div>

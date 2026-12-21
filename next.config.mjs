@@ -17,6 +17,12 @@ const nextConfig = {
       // Elyssa projects moved into Elyssa's area (19 Dec 2026): old links keep working
       { source: '/projects', destination: '/elyssa/projects', permanent: true },
       { source: '/projects/:slug', destination: '/elyssa/projects/:slug', permanent: true },
+      // Motion projects parked for a later block (21 Dec 2026): temporary, the pages come back later
+      { source: '/elyssa/projects/motion-numbers', destination: '/elyssa/projects', permanent: false },
+      { source: '/elyssa/projects/which-side', destination: '/elyssa/projects', permanent: false },
+      { source: '/elyssa/projects/tap-tap', destination: '/elyssa/projects', permanent: false },
+      { source: '/elyssa/projects/step-counter', destination: '/elyssa/projects', permanent: false },
+      { source: '/elyssa/projects/step-buddy', destination: '/elyssa/projects', permanent: false },
     ];
   },
   async headers() {

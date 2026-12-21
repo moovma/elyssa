@@ -12,6 +12,7 @@ import CodeTabs from '../../../../components/CodeTabs';
 import LiveCode from '../../../../components/LiveCode';
 import { highlight } from '../../../../lib/highlight';
 import { SITE_URL } from '../../../../lib/site';
+import MysteryPage from '../../../../components/MysteryPage';
 
 export const dynamicParams = false;
 
@@ -59,6 +60,8 @@ function Sketch({ label, source }: { label: string; source: string }) {
 export default async function ProjectPage({ params }: Props) {
   const p = getProject((await params).slug);
   if (!p) notFound();
+  // hard challenges: no code on the page (and the sketch is not in git)
+  if (p.mystery) return <MysteryPage p={p} />;
   const num = String(p.n).padStart(2, '0');
   const url = `${SITE_URL}/elyssa/projects/${p.slug}`;
   const name = `${p.title} ${p.em}`;

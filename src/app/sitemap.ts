@@ -15,12 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/elyssa/projects/any-colour', priority: 0.6 },
     { path: '/elyssa/projects/press-me', priority: 0.6 },
     { path: '/elyssa/projects/touch-me', priority: 0.6 },
-    { path: '/elyssa/projects/motion-numbers', priority: 0.6 },
-    { path: '/elyssa/projects/which-side', priority: 0.6 },
-    { path: '/elyssa/projects/tap-tap', priority: 0.6 },
-    { path: '/elyssa/projects/step-counter', priority: 0.6 },
+    { path: '/elyssa/projects/touch-switch', priority: 0.6 },
+    { path: '/elyssa/projects/two-touch', priority: 0.6 },
+    { path: '/elyssa/projects/hold-boot', priority: 0.6 },
+    { path: '/elyssa/projects/both-or-one', priority: 0.6 },
     { path: '/elyssa/projects/light-quest', priority: 0.6 },
-    { path: '/elyssa/projects/step-buddy', priority: 0.6 },
+    { path: '/elyssa/projects/mystery-1', priority: 0.6 },
     { path: '/preorder', priority: 0.8 },
   ];
   return pages.map((p) => ({ url: `${SITE_URL}${p.path}`, lastModified: new Date(), priority: p.priority }));
