@@ -2070,7 +2070,7 @@ html { overscroll-behavior-y: none; }
 @media (max-width: 599px) { .ft-giant { height: calc((100vw - 16px) * .85); } }
 
 /* ===== Mystery projects (hard challenges, owner 21 Dec 2026): the code is hidden, the page plays the mystery.
-   Plain black, the upload in the middle of the page, hints one by one, a notebook kept in the browser.
+   Plain black, the upload in the middle of the page.
    Grayscale + acid only. */
 .mys-page { background: #000; color: #fff; }
 .mys-hero { position: relative; overflow: hidden; padding: 140px 0 96px; background: #000; }
@@ -2081,6 +2081,9 @@ html { overscroll-behavior-y: none; }
 .mys-hero h1 { font: 400 clamp(44px, 6.4vw, 92px)/1.02 var(--serif); letter-spacing: -.04em; margin: 0 0 24px; max-width: 13ch; }
 .mys-hero h1 em { color: #000; background: linear-gradient(transparent 16%, var(--acid) 16%, var(--acid) 94%, transparent 94%); padding: 0 .06em; }
 .mys-lead { max-width: 560px; font-size: 18px; line-height: 1.6; color: #cfcfcf; }
+.mys-seq { max-width: 560px; margin-top: 40px; padding-top: 28px; border-top: 1px solid #333; }
+.mys-seq h2 { font: 400 clamp(26px, 3vw, 34px)/1.12 var(--serif); letter-spacing: -.03em; margin: 0 0 12px; color: var(--acid); }
+.mys-seq p { font-size: 18px; line-height: 1.6; color: #cfcfcf; margin: 0; }
 
 .mys-drop { position: relative; overflow: hidden; padding: 120px 0 28px; background: #000; }
 /* 1985 photo of Tunis (owner, 21 Dec 2026: an 80s/90s Tunisian photo, old colours kept: owner exception to grayscale) */
@@ -2105,38 +2108,8 @@ html { overscroll-behavior-y: none; }
 .mys-case .flash a { color: var(--acid); }
 .mys-case-note { margin: 22px auto 0; max-width: 520px; font-size: 14px; line-height: 1.6; color: #e5e5e5; }
 
-.mys-band { padding: 96px 0; background: #fff; color: #000; }
-.mys-band-dark { background: #0d0d0d; color: #fff; }
-.mys-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
-.mys-band h2 { font: 400 clamp(32px, 4vw, 52px)/1.05 var(--serif); letter-spacing: -.04em; margin: 0 0 24px; }
-.mys-text { color: #bdbdbd; margin: 0 0 22px; line-height: 1.6; }
-.mys-inputs { list-style: none; padding: 0; margin: 0 0 28px; display: flex; flex-wrap: wrap; gap: 10px; }
-.mys-inputs li { padding: 10px 18px; border: 2px solid #000; border-radius: 9999px; font-weight: 700; }
-.mys-clues { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-.mys-clues li { padding: 16px 0 16px 34px; border-bottom: 1px solid var(--line); position: relative; line-height: 1.5; }
-.mys-clues li::before { content: '?'; position: absolute; left: 0; top: 12px; font: 400 26px/1 var(--serif); }
-
-.mys-notes-count { margin: 0 0 14px; color: #6b6b6b; } .mys-notes-count b { color: #000; font-size: 22px; }
-.mys-note { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.mys-note span { font-weight: 700; font-size: 13px; color: #6b6b6b; }
-.mys-note.is-found span { color: #000; } .mys-note.is-found span::after { content: ' ✓'; }
-.mys-note input { width: 100%; min-height: 44px; padding: 0 14px; font: 16px var(--sans); border: 1px solid var(--line); border-radius: 9999px; background: #fff; }
-.mys-note input:focus { outline: 2px solid #000; outline-offset: 1px; }
-.mys-notes-tip { font-size: 13px; color: #6b6b6b; margin: 12px 0 0; }
-
-.mys-hints ol { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 12px; }
-.mys-hint { padding: 16px 18px; border: 1px solid #333; border-left: 4px solid var(--acid); background: #000; animation: mys-in .35s ease both; }
-.mys-hint-n { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 6px; }
-.mys-hint p { margin: 0; line-height: 1.55; }
-.mys-hint-end { color: #bdbdbd; }
-.mys-steps { margin: 0; padding-left: 22px; display: grid; gap: 14px; line-height: 1.55; color: #e5e5e5; }
-.mys-steps a { color: var(--acid); }
-@keyframes mys-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .mys-hint { animation: none; } }
 @media (max-width: 900px) {
   .mys-hero { padding: 108px 0 64px; }
-  .mys-grid { grid-template-columns: 1fr; gap: 56px; }
-  .mys-band { padding: 72px 0; }
   .mys-drop { padding: 72px 0 20px; }
   .mys-case { padding: 12px 0; }
   .mys-credit { margin-top: 64px; text-align: left; }

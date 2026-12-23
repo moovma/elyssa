@@ -76,7 +76,7 @@ export interface Project {
   /** YouTube video for this project. Leave out until the video exists. */
   youtube?: { id: string; title: string; uploadDate: string; seconds: number };
   /** Hard challenge (no code on the page): what the student can use, short clues, and hints opened one by one. */
-  mystery?: { inputs: string[]; clues: string[]; hints: string[] };
+  mystery?: boolean;
   /** Picture in public/ shown in the hero. */
   image: { src: string; width: number; height: number; alt: string };
   repo: string;
@@ -654,7 +654,7 @@ export const PROJECTS: Project[] = [
     minutes: 45,
     summary: 'Elyssa gets a secret program. No code on this page: upload it, find out what it does, and write it yourself in Arduino IDE.',
     simple:
-      'This is a challenge. You upload a program you cannot see. Then you play with Elyssa: press BOOT, touch the pins, watch the LED. When you know what it does, you write the same program yourself, with what you learned in projects 01 to 11.',
+      'You upload a secret program to Elyssa. You never see its code: you figure it out by yourself. Press BOOT, touch the pins, watch the LED. When you know what it does, write the same program yourself in Arduino IDE.',
     need: NEED,
     steps: [
       { title: 'Plug in Elyssa', text: 'Use a USB-C cable that carries data. Keep your hands off the pins while it starts.' },
@@ -669,29 +669,11 @@ export const PROJECTS: Project[] = [
     ],
     // mystery: the page shows no code. The sketch (firmware/mystery-1/) is git-ignored, only public/flash/mystery-1/ is committed.
     code: [{ label: 'Mystery 01', intro: '', sketch: 'mystery-1', flashLabel: 'the mystery' }],
-    mystery: {
-      inputs: ['BOOT', 'IO0', 'IO3', 'The RGB LED'],
-      clues: [
-        'It does nothing until you do something.',
-        'It reacts to three things: BOOT, IO0 and IO3.',
-        'There are four different things to find.',
-      ],
-      hints: [
-        'Press BOOT once and let go. Count the colours, and their order.',
-        'Hold a finger on IO0 for a few seconds. Does the light stay?',
-        'Some things only happen when two inputs work at the same time.',
-        'IO3 is patient. It counts.',
-        'Everything you need is in projects 03, 05, 06, 09 and 10: setLedColor(), BOOT_BUTTON, touchRead(), while, && and a counter.',
-      ],
-    },
+    mystery: true,
     codeIntro: '',
     codeSteps: [],
     tryThis: [],
-    faq: [
-      { q: 'Where is the answer?', a: 'There is none on the site: that is the challenge. When your sketch does all four things exactly like the mystery, you cracked it.' },
-      { q: 'How do I compare?', a: 'Upload your sketch from Arduino IDE and try everything again. Then upload the mystery from this page and compare. You can switch as many times as you like.' },
-      { q: 'I am stuck.', a: 'Open the hints one by one, and go back to the projects they name. You can also ask us with the contact form.' },
-    ],
+    faq: [],
     image: IMAGE,
     repo: REPO,
   },
