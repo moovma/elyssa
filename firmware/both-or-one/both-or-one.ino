@@ -7,6 +7,7 @@ int calm;  // IO0, hands off · IO0 bla mess
 void setup() {
   hello_elyssa();                      // hello in Serial Monitor · ahla
   pinMode(BOOT_BUTTON, INPUT_PULLUP);  // button = input · l'bouton input
+  touchRead(T0); delay(50);  // the first reading is wrong: skip it · awel qis ghalet, ma na7sbouhch
   calm = touchRead(T0);                // measure IO0 · qis IO0
 }
 

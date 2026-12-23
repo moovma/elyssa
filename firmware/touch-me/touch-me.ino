@@ -6,6 +6,7 @@ int calm;  // the number when nobody touches · l'raqm ki 7add ma ymess
 
 void setup() {
   hello_elyssa();          // hello in Serial Monitor · ahla
+  touchRead(T0); delay(50);  // the first reading is wrong: skip it · awel qis ghalet, ma na7sbouhch
   calm = touchRead(T0);    // measure IO0, hands off · qis IO0, ma tmessouch
 }
 

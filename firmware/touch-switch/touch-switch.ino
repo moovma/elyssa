@@ -7,6 +7,7 @@ bool on = false;   // is the light on? · l'dhaw cha3el?
 
 void setup() {
   hello_elyssa();          // hello in Serial Monitor · ahla
+  touchRead(T0); delay(50);  // the first reading is wrong: skip it · awel qis ghalet, ma na7sbouhch
   calm = touchRead(T0);    // measure IO0, hands off · qis IO0, ma tmessouch
 }
 

@@ -7,6 +7,7 @@ int calm3;  // IO3, hands off · IO3 bla mess
 
 void setup() {
   hello_elyssa();           // hello in Serial Monitor · ahla
+  touchRead(T0); touchRead(T3); delay(50);  // first readings are wrong: skip them · awel qis ghalet, ma na7sbouhch
   calm0 = touchRead(T0);    // measure IO0 · qis IO0
   calm3 = touchRead(T3);    // measure IO3 · qis IO3
 }

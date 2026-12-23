@@ -39,6 +39,7 @@ void setup() {
   hello_elyssa();                      // hello in Serial Monitor · ahla
   pinMode(BOOT_BUTTON, INPUT_PULLUP);  // project 05
   setLedColor(ELYSSA_OFF);             // sets the 3 LED pins up · y7adher el 3 pins
+  touchRead(T0); touchRead(T3); delay(50);  // first readings are wrong: skip them · awel qis ghalet, ma na7sbouhch
   calm0 = touchRead(T0);               // project 06: measure IO0 · qis IO0
   calm3 = touchRead(T3);               // project 08: measure IO3 · qis IO3
   Serial.println("Mode 1");

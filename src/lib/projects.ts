@@ -389,15 +389,16 @@ export const PROJECTS: Project[] = [
       { sig: 'touchRead(T0)', what: 'Arduino\'s touch reading for one pin. On Elyssa the number goes up when a finger touches the pin.' },
       { sig: 'setLedColor(color)', what: 'Shows the result in one line (from project 03).' },
     ],
-    code: [{ label: 'Touch light', intro: 'Green while you touch IO0, off when you let go.', sketch: 'touch-me', flashLabel: 'Touch me', live: { colors: [{ color: 'green', lines: [15, 16], chip: 'Touched' }, { color: 'off', lines: [17, 18], chip: 'Not touched' }], printed: 'touch', tip: 'Touch IO0 and watch the code.' } }],
+    code: [{ label: 'Touch light', intro: 'Green while you touch IO0, off when you let go.', sketch: 'touch-me', flashLabel: 'Touch me', live: { colors: [{ color: 'green', lines: [16, 17], chip: 'Touched' }, { color: 'off', lines: [18, 19], chip: 'Not touched' }], printed: 'touch', tip: 'Touch IO0 and watch the code.' } }],
     codeIntro: 'One sketch. Comments in English and Tunisian.',
     codeSteps: [
+      { title: 'Skip the first reading', text: 'The first touchRead(T0) after start gives a wrong, very big number, because the touch sensor is still waking up. So the sketch reads once, waits 50 ms, and only then measures.' },
       { title: 'Remember the calm number', text: 'In setup(), calm = touchRead(T0) saves the number while nobody touches the pin. Every board and every room gives a different number, so the sketch measures its own.' },
       { title: 'Read again and again', text: 'loop() reads the pin every 50 ms and prints the number, so you can watch it in the Serial Monitor.' },
       { title: '20% higher = touched', text: 'calm / 5 is 20% of the calm number. If the new number is higher than calm + 20%, a finger is on the pin, so the LED turns green; else it turns off.' },
     ],
     tryThis: [
-      'Another pin: change T0 to T3 (both times) and touch IO3.',
+      'Another pin: change T0 to T3 everywhere and touch IO3.',
       'More or less sensitive: change calm / 5 to calm / 10 (more sensitive) or calm / 2 (less).',
       'Your colour: replace ELYSSA_GREEN with ELYSSA_CYAN.',
       'Watch the numbers: open the Serial Plotter at 115200 baud and touch the pin.',
@@ -436,7 +437,7 @@ export const PROJECTS: Project[] = [
       { sig: 'on = !on;', what: 'The ! means "the opposite". This line flips on: true becomes false, false becomes true.' },
       { sig: 'setLedColor(color)', what: 'Shows the result (from project 03).' },
     ],
-    code: [{ label: 'Touch switch', intro: 'One touch: on. Next touch: off.', sketch: 'touch-switch', flashLabel: 'Touch switch', live: { colors: [{ color: 'green', lines: [16, 17], chip: 'Light on' }, { color: 'off', lines: [18, 19], chip: 'Light off' }], tip: 'Touch IO0, let go, and watch the code.' } }],
+    code: [{ label: 'Touch switch', intro: 'One touch: on. Next touch: off.', sketch: 'touch-switch', flashLabel: 'Touch switch', live: { colors: [{ color: 'green', lines: [17, 18], chip: 'Light on' }, { color: 'off', lines: [19, 20], chip: 'Light off' }], tip: 'Touch IO0, let go, and watch the code.' } }],
     codeIntro: 'One sketch. Comments in English and Tunisian.',
     codeSteps: [
       { title: 'A memory: bool', text: 'bool on = false; makes a variable that can only be true or false. It starts false: the light is off.' },
@@ -481,7 +482,7 @@ export const PROJECTS: Project[] = [
       { sig: 'touchRead(T3)', what: 'The same touchRead() as project 06, on another pin.' },
       { sig: 'setLedColor(color)', what: 'Shows the result (from project 03).' },
     ],
-    code: [{ label: 'On and off pins', intro: 'IO0 = on, IO3 = off.', sketch: 'two-touch', flashLabel: 'Two touches', live: { colors: [{ color: 'green', lines: [15, 16], chip: 'On (IO0)' }, { color: 'off', lines: [18, 19], chip: 'Off (IO3)' }], tip: 'Touch IO0, then IO3, and watch the code.' } }],
+    code: [{ label: 'On and off pins', intro: 'IO0 = on, IO3 = off.', sketch: 'two-touch', flashLabel: 'Two touches', live: { colors: [{ color: 'green', lines: [16, 17], chip: 'On (IO0)' }, { color: 'off', lines: [19, 20], chip: 'Off (IO3)' }], tip: 'Touch IO0, then IO3, and watch the code.' } }],
     codeIntro: 'One sketch. Comments in English and Tunisian.',
     codeSteps: [
       { title: 'One calm number per pin', text: 'calm0 is for IO0 and calm3 for IO3. Each pin has its own number, so each one is measured on its own.' },
@@ -490,7 +491,7 @@ export const PROJECTS: Project[] = [
     ],
     tryThis: [
       'Other pins: use T1 and T5 instead of T0 and T3.',
-      'A third pin: add calm5 and an if for T5 that shows ELYSSA_BLUE.',
+      'A third pin: add touchRead(T5) to the line that skips the first readings, then calm5 and an if for T5 that shows ELYSSA_BLUE.',
       'Swap: make IO3 turn the light on and IO0 turn it off.',
       'Your colours: choose the colour that IO0 turns on.',
     ],
@@ -571,7 +572,7 @@ export const PROJECTS: Project[] = [
       { sig: '&& · ||', what: '&& = and (both true). || = or (at least one true). Easy to remember: two signs, two tests.' },
       { sig: 'bool pressed = ...;', what: 'Keeps a test\'s answer, true or false, in a name you can read.' },
     ],
-    code: [{ label: 'Both or one', intro: 'White for both, blue for one, off for none.', sketch: 'both-or-one', flashLabel: 'Both or one', live: { colors: [{ color: 'white', lines: [17, 18], chip: 'Both' }, { color: 'blue', lines: [19, 20], chip: 'One of them' }, { color: 'off', lines: [21, 22], chip: 'Neither' }], tip: 'Press BOOT, touch IO0, try both, and watch the code.' } }],
+    code: [{ label: 'Both or one', intro: 'White for both, blue for one, off for none.', sketch: 'both-or-one', flashLabel: 'Both or one', live: { colors: [{ color: 'white', lines: [18, 19], chip: 'Both' }, { color: 'blue', lines: [20, 21], chip: 'One of them' }, { color: 'off', lines: [22, 23], chip: 'Neither' }], tip: 'Press BOOT, touch IO0, try both, and watch the code.' } }],
     codeIntro: 'One sketch. Comments in English and Tunisian.',
     codeSteps: [
       { title: 'Answers with names', text: 'bool pressed = ... and bool touched = ... keep the two answers. The if lines then read almost like English.' },
@@ -617,7 +618,7 @@ export const PROJECTS: Project[] = [
       { sig: 'BOOT_BUTTON', what: 'The BOOT button, LOW when pressed (project 05). Here it moves to the next mode.' },
       { sig: 'T0 · T3 · touchRead()', what: 'Two touch pins with their calm numbers (projects 06 to 08), joined with && (project 10) in mode 6.' },
     ],
-    code: [{ label: 'Light quest', intro: 'Six modes in one sketch. BOOT moves to the next one.', sketch: 'light-quest', flashLabel: 'Light quest', live: { down: [13, 14, 15], change: [26, 27, 28, 29, 30, 31], modes: [[48, 49, 50, 51, 52], [54, 55, 56, 57, 58, 59, 60], [62, 63, 64, 65, 66, 67, 68], [70, 71, 72], [74, 75, 76], [78, 79, 80, 81, 82, 83, 84, 85]] } }],
+    code: [{ label: 'Light quest', intro: 'Six modes in one sketch. BOOT moves to the next one.', sketch: 'light-quest', flashLabel: 'Light quest', live: { down: [13, 14, 15], change: [26, 27, 28, 29, 30, 31], modes: [[49, 50, 51, 52, 53], [55, 56, 57, 58, 59, 60, 61], [63, 64, 65, 66, 67, 68, 69], [71, 72, 73], [75, 76, 77], [79, 80, 81, 82, 83, 84, 85, 86]] } }],
     codeIntro: 'One sketch, six modes. Comments in English and Tunisian.',
     codeSteps: [
       { title: 'One variable picks the mode', text: 'mode goes from 0 to 5. loop() checks it with if / else if and runs the matching part.' },
