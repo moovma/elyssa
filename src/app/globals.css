@@ -2093,14 +2093,15 @@ html { overscroll-behavior-y: none; }
 .mys-case-label { font: 700 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #e5e5e5; margin: 0 0 14px; }
 .mys-case h2 { font: 400 clamp(30px, 4vw, 46px)/1.08 var(--serif); letter-spacing: -.04em; margin: 0 0 26px; }
 .mys-case h2 em { color: var(--acid); }
-.mys-case .flash { text-align: left; text-shadow: none; }
-/* upload box on the photo: dark glass instead of white */
-.mys-case .flash-box { background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.35); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.mys-case .flash-title span, .mys-case .flash-small { color: #cfcfcf; }
+.mys-case .flash { text-align: center; }
+/* no upload box: the words sit directly on the photo (owner, 23 Dec 2026) */
+.mys-case .flash-box { margin-top: 0; padding: 0; border: 0; background: none; color: #fff; }
+.mys-case .flash-box .button { text-shadow: none; }
+.mys-case .flash-title span, .mys-case .flash-small { color: #e5e5e5; }
 .mys-case .flash-bar { border-color: #fff; }
 .mys-case .flash-again { color: #fff; border-bottom-color: #fff; }
 .mys-case .flash-ok { color: var(--acid); }
-.mys-case .flash-error { background: rgba(0,0,0,.6); }
+.mys-case .flash-error { background: none; border-left: 0; }
 .mys-case .flash a { color: var(--acid); }
 .mys-case-note { margin: 22px auto 0; max-width: 520px; font-size: 14px; line-height: 1.6; color: #e5e5e5; }
 
