@@ -44,8 +44,7 @@ export default function MysteryPage({ p }: { p: Project }) {
           <h1>{p.title} <span className="mys-nowrap"><em>{p.em}</em>.</span></h1>
           <p className="mys-lead">{p.simple}</p>
           <div className="mys-seq">
-            <h2>Never forget the RGB sequence.</h2>
-            <p>In every mystery project, at some point, the LED lights up in a sequence of red, green and blue. Write it down and keep it. When you have the sequences from all the mystery projects, put them together in order: they mean something.</p>
+            <p>Somewhere in every mystery, the light whispers. Write down what it says, in the order it says it. Keep every whisper, from the first mystery to the last, and it will finally speak.</p>
           </div>
         </div>
       </section>

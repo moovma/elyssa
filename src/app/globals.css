@@ -2082,7 +2082,6 @@ html { overscroll-behavior-y: none; }
 .mys-hero h1 em { color: #000; background: linear-gradient(transparent 16%, var(--acid) 16%, var(--acid) 94%, transparent 94%); padding: 0 .06em; }
 .mys-lead { max-width: 560px; font-size: 18px; line-height: 1.6; color: #cfcfcf; }
 .mys-seq { max-width: 560px; margin-top: 40px; padding-top: 28px; border-top: 1px solid #333; }
-.mys-seq h2 { font: 400 clamp(26px, 3vw, 34px)/1.12 var(--serif); letter-spacing: -.03em; margin: 0 0 12px; color: var(--acid); }
 .mys-seq p { font-size: 18px; line-height: 1.6; color: #cfcfcf; margin: 0; }
 
 .mys-drop { position: relative; overflow: hidden; padding: 120px 0 28px; background: #000; }
