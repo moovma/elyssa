@@ -3,4 +3,4 @@ Third-party parts of this page
 three.js and its loaders: MIT, (c) three.js authors, https://github.com/mrdoob/three.js/blob/dev/LICENSE
 js-aruco2 (aruco.js, cv.js): MIT, (c) Juan Mellado and Damiano Falcioni, https://github.com/damianofalcioni/js-aruco2
 Draco decoder: Apache License 2.0, (c) Google, https://github.com/google/draco/blob/main/LICENSE
-Inter Tight and Anton fonts: SIL Open Font License 1.1, https://openfontlicense.org
+Inter Tight font: SIL Open Font License 1.1, https://openfontlicense.org

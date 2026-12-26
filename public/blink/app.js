@@ -44,12 +44,11 @@ document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? 
 
 // ---- the show: twenty seconds, then the pre-order page
 const LEN = 20000, NEXT = 'https://www.moovma.tn/preorder'; let t0 = 0, mode = 'idle', gone = false, ledK = 0; const RED = new T.Color(0xff1a10), GREEN = new T.Color(0x18ff3a), BLUE = new T.Color(0x1a50ff), WHITE = new T.Color(0xfff2d8), ledC = new T.Color(0xff1a10), CRACK = new T.Color(0xffd84a), DARK = new T.Color(0x030303), ONES = new T.Color(1, 1, 1);
-function begin(m) { mode = m; t0 = performance.now(); hint(''); sing(); $('clock').classList.remove('off'); }
+function begin(m) { mode = m; t0 = performance.now(); hint(''); sing(); }
 const ring = (e, at, len) => e < at ? 0 : Math.exp(-(e - at) / len) * Math.sin((e - at) / 62);      // a knock that dies out
 function show(now) {
   const h0 = heard(); if (h0 !== null && h0 > 0 && h0 < LEN) { const off = now - t0 - h0; t0 += Math.abs(off) > 120 ? off : off * .12; }      // the picture follows the sound
   const real = now - t0, e = calm ? 17800 : real, on = mode !== 'idle'; lift.visible = on; pit.visible = on && mode === 'ar'; mask.visible = mode === 'ar'; if (!on) { shade.visible = false; return; }
-  const left = Math.min(20, Math.max(0, Math.ceil((LEN - real) / 1000))), tx = '00:' + String(left).padStart(2, '0'); if ($('clock').textContent !== tx) $('clock').textContent = tx;
   $('end').style.opacity = io((real - 19650) / 350); if (real > LEN + 250 && !gone) { gone = true; src?.srcObject?.getTracks().forEach(t => t.stop()); location.href = NEXT; }
   const amp = loud.length ? loud[clamp(e / 20 | 0, 0, loud.length - 1)] : .8;
   // one bare note: a glowing crack. Hit: it tears open
