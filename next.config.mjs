@@ -25,6 +25,10 @@ const nextConfig = {
       { source: '/elyssa/projects/step-buddy', destination: '/elyssa/projects', permanent: false },
     ];
   },
+  // AR poster page: plain files in public/blink (made by poster/ar-poster/src/publish.py)
+  async rewrites() {
+    return [{ source: '/blink', destination: '/blink/index.html' }];
+  },
   async headers() {
     return [
       {
@@ -38,6 +42,13 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), serial=(self), usb=(self)' },
+        ],
+      },
+      {
+        // The AR poster page needs the camera; every other page keeps it blocked. Must stay after the rule above.
+        source: '/blink',
+        headers: [
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), payment=(), serial=(), usb=()' },
         ],
       },
       {
